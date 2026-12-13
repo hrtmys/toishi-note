@@ -84,4 +84,4 @@ gem "rubyzip", "~> 3.6", require: "zip"
 # every language this app supports beyond Rails' own English defaults.
 # Community-maintained, not reinventing Japanese grammar rules for "can't
 # be blank" ourselves.
-gem "rails-i18n", "~> 8.0"
+gem "rails-i18n", "~> 8.1"
