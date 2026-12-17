@@ -1,13 +1,8 @@
 require "capybara/selenium/driver"
 
-# Capybara 3.40's ChromeDriver#reset! wipes cookies and localStorage between
-# tests with one CDP call, Storage.clearDataForOrigin with origin "*". Chrome
-# 158 rejects that wildcard ("invalid argument: * is not a valid URL"), so
-# every system test errored in teardown. This sends the same wipe without the
-# wildcard: cookies browser-wide, and localStorage for the app server's origin,
-# the only origin these tests visit.
-#
-# Remove once a Capybara release stops sending "*".
+# Chrome 158 rejects the origin "*" that Capybara 3.40's reset! sends to
+# Storage.clearDataForOrigin, so every system test errored in teardown. This
+# wipes cookies browser-wide and storage for the app's origin; drop when fixed.
 module ChromeStorageReset
   private
 
