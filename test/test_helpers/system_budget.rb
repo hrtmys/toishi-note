@@ -206,7 +206,9 @@ module SystemBudget
       require "fileutils"
       FileUtils.mkdir_p(Rails.root.join("tmp"))
       band = @profile == :local ? @config.fetch(:local) : @config.fetch(:ci)
-      File.write(Rails.root.join("tmp/system_budget.json"), {
+      # Overridable so SystemBudgetIntegrationTest's probes, which run in
+      # parallel workers, each write their own file instead of racing on this one.
+      File.write(ENV.fetch("SYSTEM_BUDGET_JSON") { Rails.root.join("tmp/system_budget.json").to_s }, {
         profile: @profile, enforcement: @enforcement, total_seconds: total_seconds,
         suite_wall_seconds: suite_wall_seconds, notice_seconds: band[:notice_seconds],
         warn_seconds: band[:warn_seconds], fail_seconds: band[:fail_seconds],

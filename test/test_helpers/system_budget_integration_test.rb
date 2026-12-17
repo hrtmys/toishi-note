@@ -29,10 +29,12 @@ class SystemBudgetIntegrationTest < ActiveSupport::TestCase
     }
     File.write(File.join(dir, "system_budget.yml"), config.deep_stringify_keys.to_yaml)
     File.write(File.join(dir, "probe_test.rb"), PROBE)
+    json_path = File.join(dir, "system_budget.json")
     env = { "APP_ROOT" => Rails.root.to_s, "BUDGET_CONFIG" => File.join(dir, "system_budget.yml"),
-            "CI" => "1", "PARALLEL_WORKERS" => "1", "RAILS_ENV" => "test", "GITHUB_STEP_SUMMARY" => nil }
+            "CI" => "1", "PARALLEL_WORKERS" => "1", "RAILS_ENV" => "test", "GITHUB_STEP_SUMMARY" => nil,
+            "SYSTEM_BUDGET_JSON" => json_path }
     output, status = Open3.capture2e(env, RbConfig.ruby, File.join(dir, "probe_test.rb"), chdir: Rails.root.to_s)
-    [ output, status ]
+    [ output, status, json_path ]
   end
 
   test "fail mode over the fail tier makes the whole test run exit non-zero, even though every test passed" do
@@ -53,12 +55,13 @@ class SystemBudgetIntegrationTest < ActiveSupport::TestCase
   end
 
   test "the run's JSON record carries the totals and every threshold it was judged against" do
-    run_probe(enforcement: "warn")
-    data = JSON.parse(File.read(Rails.root.join("tmp/system_budget.json")))
+    output, _status, json_path = run_probe(enforcement: "warn")
+    assert File.exist?(json_path), "the probe wrote no JSON record:\n#{output}"
+    data = JSON.parse(File.read(json_path))
 
     %w[profile enforcement total_seconds suite_wall_seconds notice_seconds warn_seconds fail_seconds
        status tests slowest retried].each do |key|
-      assert data.key?(key), "tmp/system_budget.json is missing #{key}: #{data.keys}"
+      assert data.key?(key), "the JSON record is missing #{key}: #{data.keys}"
     end
     assert_equal "ci", data["profile"]
     assert_equal 1, data["tests"]
