@@ -35,7 +35,7 @@ The editing-correctness stage from the 2026-09-28 bug hunt: autosave, lists, the
 - Moving a folder into another notebook no longer collides with an existing position.
 
 ### Security
-- Ruby 4.0.10, and dependency updates including DOMPurify 3.5.1 (fixes a high-severity sanitizer bypass advisory), Puma 8.2, Rails 8.1.4.1 and Node.js 24.24.0.
+- Ruby 4.0.10, and dependency updates including DOMPurify 3.5.1 (fixes a high-severity sanitizer bypass advisory), Puma 8.2, Rails 8.1.4.1 and Node.js 24.24.0, plus Rack 3.2.9, websocket-driver 0.9.2, websocket-extensions 0.3.0 and Addressable 2.10.0 for advisories published in November 2026.
 
 ## [0.2.1] — 2026-09-28
 
