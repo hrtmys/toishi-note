@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here. Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); this project doesn't yet follow Semantic Versioning strictly (pre-1.0 — see `docs/product/roadmap.md`'s versioning table for what each stage means).
 
-## [0.2.2] — Unreleased
+## [0.2.2] — 2026-12-17
 
 The editing-correctness stage from the 2026-09-28 bug hunt: autosave, lists, the preview and TODOs stop tripping up ordinary writing. No migrations.
 
