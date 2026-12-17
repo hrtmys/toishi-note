@@ -1,4 +1,5 @@
 require "test_helper"
+require_relative "test_helpers/chrome_storage_reset"
 
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   # Only for full serial runs (CI, bin/ci), so a scoped run stays quiet.
