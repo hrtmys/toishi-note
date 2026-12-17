@@ -2,7 +2,7 @@
 title: Product Roadmap (v0.1 → v2.0)
 description: What ships when, from the public beta through v2.0, and why each requested feature was accepted, rescoped, or dropped
 status: living
-updated: 2026-09-28
+updated: 2026-12-17
 ---
 
 # Roadmap — v0.1 to v2.0
@@ -24,6 +24,8 @@ Since then (2026-08-24 → 2026-09-11) the work has been a **post-beta hardening
 What has *still* not shipped is anything beyond the palette that makes the app fast to **move around in** — global pins, body search, `[[links]]` — and that remains the most keenly felt gap in daily use.
 
 **2026-09-28.** v0.2.0 (2026-09-27) and v0.2.1 (2026-09-28, new icon and the install fix) are released. A bug hunt the same day filed #87–#104. The P1 and P2 ones hit ordinary writing — autosave, leaving a list, TODO ticks — so they become a v0.2.2 stage before the graph (§8); the P3 polish goes to v0.4.
+
+**2026-12-17.** Every P1 and P2 issue from that hunt (#87–#98) was closed on 2026-10-12, so the v0.2.2 stage is done and is being cut as v0.2.2. Three of the v0.4 P3 items went in alongside it (#100, #101, #104), plus an unauthenticated `/up` health check (#159), Ruby 4.0.10 and Node.js 24.24.0. Two follow-ups split out of #87 are still open: #123 (P2) and #127 (P3). v0.3 has not started: the palette still searches titles only, and no `note_links` table exists.
 
 ## 2. Version numbering — and one correction to release-process.md
 
@@ -329,27 +331,34 @@ Issue #47, shipped as three PRs (#49, #50, #51). Not a release of its own — it
 
 Rejected along the way, and still rejected: a PAT-authenticated task API (grows the attack surface, design principle 2), a server-side LLM key (cost, secrets, and dead on a no-egress network), and a separate `Task` model (the Notion-database direction this project is deliberately not taking).
 
-### v0.2.2 — Editing correctness
+### v0.2.2 — Editing correctness ✅ closed 2026-10-12, cut as v0.2.2
 
 *Theme: before adding the graph, fix what ordinary daily writing trips over.* From the 2026-09-28 bug hunt, in priority order. **Exit rule:** v0.3 starts once every P1 is closed and every P2 is closed or explicitly deferred.
 
 P1 — hits most users in normal use, or loses data:
 
-- [#87](https://github.com/hrtmys/toishi-note/issues/87) Autosave: the title is overwritten while typing, a single tab gets a false conflict, the last keystrokes are lost on reload. *L, design.*
-- [#88](https://github.com/hrtmys/toishi-note/issues/88) TODO: adding then ticking (or ticking twice) quickly cancels the first request — failure toast, duplicate on retry, lost check. *M, design.*
-- [#89](https://github.com/hrtmys/toishi-note/issues/89) Leaving a list: an empty marker always exits (an empty nested item outdents one level), and exiting leaves a blank line so the next paragraph doesn't merge into the last item or quote. *M, delegable.*
-- [#90](https://github.com/hrtmys/toishi-note/issues/90) The caret and preview don't follow typing: the new line is hidden after Enter, the preview gets stuck. *M, delegable.*
+- ✅ [#87](https://github.com/hrtmys/toishi-note/issues/87) Autosave: the title is overwritten while typing, a single tab gets a false conflict, the last keystrokes are lost on reload. *L, design.*
+- ✅ [#88](https://github.com/hrtmys/toishi-note/issues/88) TODO: adding then ticking (or ticking twice) quickly cancels the first request — failure toast, duplicate on retry, lost check. *M, design.*
+- ✅ [#89](https://github.com/hrtmys/toishi-note/issues/89) Leaving a list: an empty marker always exits (an empty nested item outdents one level), and exiting leaves a blank line so the next paragraph doesn't merge into the last item or quote. *M, delegable.*
+- ✅ [#90](https://github.com/hrtmys/toishi-note/issues/90) The caret and preview don't follow typing: the new line is hidden after Enter, the preview gets stuck. *M, delegable.*
 
 P2 — hits common workflows:
 
-- [#91](https://github.com/hrtmys/toishi-note/issues/91) The preview turns into a black box when a list is indented too deep: Tab goes at most one level deeper than the previous item, and code blocks get a light highlight theme. *S, delegable.*
-- [#92](https://github.com/hrtmys/toishi-note/issues/92) A full-width space or NBSP after a marker, or as indentation, makes the editor and preview disagree; normalize it to an ASCII space. *M, delegable.*
-- [#93](https://github.com/hrtmys/toishi-note/issues/93) List continuation edge cases (fenced code, caret before the marker, quotes, renumbering, Home+Enter, multi-line Tab), and Tab on a non-list line indents instead of leaving the field. *M, delegable.*
-- [#94](https://github.com/hrtmys/toishi-note/issues/94) Enter in a long numbered list freezes the tab for seconds. *S, delegable.*
-- [#95](https://github.com/hrtmys/toishi-note/issues/95) Round-tripping `todos.md` through the hub deletes and re-creates items that have a due date. *S, delegable.*
-- [#96](https://github.com/hrtmys/toishi-note/issues/96) Bulk add: preview and server disagree, common task syntaxes are silently dropped, over 500 fails silently. Unparsed lines show as skipped. #75 is folded in here. *M, delegable.*
-- [#97](https://github.com/hrtmys/toishi-note/issues/97) Settings modal: the palette opens on top of it and breaks focus/Esc; the gear from the phone sidebar leaves focus behind. *S, delegable.*
-- [#98](https://github.com/hrtmys/toishi-note/issues/98) TODO rows: long words push × out of view, × is unreachable by keyboard, the phone header is clipped. *S, delegable.*
+- ✅ [#91](https://github.com/hrtmys/toishi-note/issues/91) The preview turns into a black box when a list is indented too deep: Tab goes at most one level deeper than the previous item, and code blocks get a light highlight theme. *S, delegable.*
+- ✅ [#92](https://github.com/hrtmys/toishi-note/issues/92) A full-width space or NBSP after a marker, or as indentation, makes the editor and preview disagree; normalize it to an ASCII space. *M, delegable.*
+- ✅ [#93](https://github.com/hrtmys/toishi-note/issues/93) List continuation edge cases (fenced code, caret before the marker, quotes, renumbering, Home+Enter, multi-line Tab), and Tab on a non-list line indents instead of leaving the field. *M, delegable.*
+- ✅ [#94](https://github.com/hrtmys/toishi-note/issues/94) Enter in a long numbered list freezes the tab for seconds. *S, delegable.*
+- ✅ [#95](https://github.com/hrtmys/toishi-note/issues/95) Round-tripping `todos.md` through the hub deletes and re-creates items that have a due date. *S, delegable.*
+- ✅ [#96](https://github.com/hrtmys/toishi-note/issues/96) Bulk add: preview and server disagree, common task syntaxes are silently dropped, over 500 fails silently. Unparsed lines show as skipped. #75 is folded in here. *M, delegable.*
+- ✅ [#97](https://github.com/hrtmys/toishi-note/issues/97) Settings modal: the palette opens on top of it and breaks focus/Esc; the gear from the phone sidebar leaves focus behind. *S, delegable.*
+- ✅ [#98](https://github.com/hrtmys/toishi-note/issues/98) TODO rows: long words push × out of view, × is unreachable by keyboard, the phone header is clipped. *S, delegable.*
+
+Split out of #87 during review and still open:
+
+- [#123](https://github.com/hrtmys/toishi-note/issues/123) (P2) After a real conflict holds a note's saves, an in-app move to another note (a sidebar click, Back/Forward) drops the held edits without asking.
+- [#127](https://github.com/hrtmys/toishi-note/issues/127) (P3) Polish of the rare "lowered" autosave state. None of its cases lose text silently.
+
+Also in the v0.2.2 cut: the `/up` health check (#159), Ruby 4.0.10, Node.js 24.24.0 (#158), and the batched dependency updates.
 
 ### v0.3.0 — The graph, and finding things again
 
@@ -378,11 +387,11 @@ P2 — hits common workflows:
 - Resizable sidebar panes; `?` cheatsheet. *S + S, delegable.*
 - Polish found by the 2026-09-28 bug hunt (P3). Kept as a group here rather than a "fix when touching the area" note, so each one has a release that owns it instead of waiting on an unrelated change. *S each, delegable.*
   - [#99](https://github.com/hrtmys/toishi-note/issues/99) The AI handoff toggle only applies after a reload; paste Preview then 404s silently.
-  - [#100](https://github.com/hrtmys/toishi-note/issues/100) Todos hub: Copy reports success on errors, stats don't refresh on tick, the toast covers Copy.
-  - [#101](https://github.com/hrtmys/toishi-note/issues/101) Preview: long URLs overflow sideways; Mermaid flickers on every render.
+  - ✅ [#100](https://github.com/hrtmys/toishi-note/issues/100) Todos hub: Copy reports success on errors, stats don't refresh on tick, the toast covers Copy.
+  - ✅ [#101](https://github.com/hrtmys/toishi-note/issues/101) Preview: long URLs overflow sideways; Mermaid flickers on every render.
   - [#102](https://github.com/hrtmys/toishi-note/issues/102) Settings saves: rapid toggles race, failures don't roll back, a stale locale cookie, null → 500, long emails.
   - [#103](https://github.com/hrtmys/toishi-note/issues/103) Phone layout: split mode's default is too narrow, the FAB covers the last lines, split → preview shifts the scroll.
-  - [#104](https://github.com/hrtmys/toishi-note/issues/104) Document the supported list markers (§5 #4) in the user-facing docs.
+  - ✅ [#104](https://github.com/hrtmys/toishi-note/issues/104) Document the supported list markers (§5 #4) in the user-facing docs.
 
 ### v0.5.0 — Getting your notes in, and letting them go
 

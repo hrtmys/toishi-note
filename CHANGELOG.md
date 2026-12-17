@@ -2,6 +2,41 @@
 
 All notable changes to this project are documented here. Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); this project doesn't yet follow Semantic Versioning strictly (pre-1.0 — see `docs/product/roadmap.md`'s versioning table for what each stage means).
 
+## [0.2.2] — 2026-12-17
+
+The editing-correctness stage from the 2026-09-28 bug hunt: autosave, lists, the preview and TODOs stop tripping up ordinary writing. No migrations.
+
+**Self-hosting:** Ruby is now 4.0.10 and Node 24.24.0 (security releases), so rebuild the image (`docker compose build`) when you update.
+
+### Added
+- `GET /up`, Rails' health check, reachable without signing in, so an uptime monitor can watch the app without a token for the whole site.
+
+### Changed
+- The app icon's blade is twice as wide and runs corner to corner, so it reads at small sizes.
+- Code blocks in the preview use a light theme.
+- Enter in an ordered list no longer renumbers the items after it, as on GitHub.
+
+### Fixed
+- Autosave: typing in the title is no longer overwritten by the auto-title, one tab no longer reports a false conflict with itself, and the last keystrokes are saved when you close or leave the page. After a real conflict, saves are held and the conflict banner appears, instead of one save silently overwriting the other.
+- TODO and Scrap: adding then ticking quickly, or ticking twice, no longer cancels the first request.
+- Leaving a list: Enter on any empty marker ends the list (a nested one outdents one level) and leaves a blank line, so the next paragraph doesn't merge into the last item or quote.
+- The caret and the preview keep following the line you're typing, including inside long code blocks.
+- Tab goes at most one level deeper than the item above, so a list can't turn into a code block by accident. Tab on plain text and on a multi-line selection behaves too.
+- Full-width spaces and non-breaking spaces around list markers are read the same way by the editor and the preview.
+- List continuation no longer fires inside code fences, before a marker or after a paragraph; it now works in quotes and ordered task lists, and leaves thematic breaks alone.
+- Enter in a long numbered list no longer freezes the tab.
+- The preview shows task items without a stray bullet, and treats a table written right after a list item the way GitHub does. Long URLs wrap instead of overflowing sideways, and Mermaid diagrams no longer flicker on every render.
+- Round-tripping `todos.md` through the TODO hub no longer deletes and re-creates items that have a due date.
+- Bulk add accepts common checklist shapes, agrees with its preview, and lists the lines it skipped instead of dropping them silently.
+- The TODO hub's Copy reports failures, its stats refresh when you tick an item, and its header wraps on narrow phones instead of being clipped.
+- Long TODO text wraps on phones, and the × button stays visible and reachable by keyboard.
+- The settings modal keeps focus and Esc, even when the command palette or the phone sidebar's gear is used.
+- On touch screens, TODO and Scrap row actions stay reachable, and the sidebar's icon buttons have labels.
+- Moving a folder into another notebook no longer collides with an existing position.
+
+### Security
+- Ruby 4.0.10, and dependency updates including DOMPurify 3.5.1 (fixes a high-severity sanitizer bypass advisory), Puma 8.2, Rails 8.1.4.1 and Node.js 24.24.0, plus Rack 3.2.9, websocket-driver 0.9.2, websocket-extensions 0.3.0 and Addressable 2.10.0 for advisories published in November 2026.
+
 ## [0.2.1] — 2026-09-28
 
 A new app icon, and the install button back in Chrome and Edge.
@@ -71,6 +106,7 @@ The public beta — everything below shipped in the run-up to the first release 
 - `db/seeds.rb` rewritten from Japanese demo business data into a locale-aware welcome/tutorial notebook.
 - `docs/engineering/deployment.md` rewritten as a generic self-hosting guide; maintainer-specific VPS topology moved out of the public repo entirely.
 
+[0.2.2]: https://github.com/hrtmys/toishi-note/releases/tag/v0.2.2
 [0.2.1]: https://github.com/hrtmys/toishi-note/releases/tag/v0.2.1
 [0.2.0]: https://github.com/hrtmys/toishi-note/releases/tag/v0.2.0
 [0.1.0]: https://github.com/hrtmys/toishi-note/releases/tag/v0.1.0
