@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here. Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); this project doesn't yet follow Semantic Versioning strictly (pre-1.0 — see `docs/product/roadmap.md`'s versioning table for what each stage means).
 
-## [0.2.2] — 2026-12-17
+## [0.2.2] — 2026-12-19
 
 The editing-correctness stage from the 2026-09-28 bug hunt: autosave, lists, the preview and TODOs stop tripping up ordinary writing. No migrations.
 
@@ -15,6 +15,7 @@ The editing-correctness stage from the 2026-09-28 bug hunt: autosave, lists, the
 - The app icon's blade is twice as wide and runs corner to corner, so it reads at small sizes.
 - Code blocks in the preview use a light theme.
 - Enter in an ordered list no longer renumbers the items after it, as on GitHub.
+- Routine dependency updates: bootsnap 1.27.0, PostCSS 8.5.35, and jsdom 31.3.0 (used only by the tests).
 
 ### Fixed
 - Autosave: typing in the title is no longer overwritten by the auto-title, one tab no longer reports a false conflict with itself, and the last keystrokes are saved when you close or leave the page. After a real conflict, saves are held and the conflict banner appears, instead of one save silently overwriting the other.
