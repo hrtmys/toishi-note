@@ -113,3 +113,6 @@ application.register("local-temporary-notes", LocalTemporaryNotesController)
 
 import LocalTemporaryNoteController from "./local_temporary_note_controller"
 application.register("local-temporary-note", LocalTemporaryNoteController)
+
+import LocalNotesSignOutController from "./local_notes_sign_out_controller"
+application.register("local-notes-sign-out", LocalNotesSignOutController)

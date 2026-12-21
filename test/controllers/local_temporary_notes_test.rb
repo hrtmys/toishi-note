@@ -1,9 +1,8 @@
 require "test_helper"
 
-# Browser-only ("Don't keep") temporary notes, docs/product/temporary-note.md
-# §3, §5, §6. The server never stores one: it renders an empty editor shell,
-# the row templates the browser fills, and takes the content only when the
-# user hands it over (Save as Markdown, a time limit, Send to Scrap).
+# Browser-only temporary notes (docs/product/temporary-note.md §3, §5, §6): the
+# server renders only an empty shell and row templates, and takes the content
+# only when the user hands it over (Save as Markdown, a time limit, Send to Scrap).
 class LocalTemporaryNotesTest < ActionDispatch::IntegrationTest
   LOCAL_ID = "0123456789abcdef0123456789abcdef".freeze
 
@@ -110,7 +109,14 @@ class LocalTemporaryNotesTest < ActionDispatch::IntegrationTest
   test "sign-out clears this tab's local notes before the request leaves" do
     get root_url
 
-    assert_select "form[action=?][data-action='submit->local-temporary-notes#signOut']", session_path
+    assert_select "form[action=?][data-controller=local-notes-sign-out][data-action='submit->local-notes-sign-out#clear']", session_path
+  end
+
+  test "the admin page's sign-out clears them too" do
+    sign_in_as users(:admin)
+    get admin_users_url
+
+    assert_select "form[action=?][data-controller=local-notes-sign-out][data-action='submit->local-notes-sign-out#clear']", session_path
   end
 
   test "Organize has a hidden group for local notes whose folder is gone" do

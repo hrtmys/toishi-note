@@ -114,7 +114,7 @@
           <% else %>
             <%# Clears this tab's browser-only temporary notes before the request leaves. %>
             <%= button_to t("home.sign_out"), session_path, method: :delete, class: "btn btn-sm btn-outline-secondary",
-                form: { data: { action: "submit->local-temporary-notes#signOut" } } %>
+                form: { data: { controller: "local-notes-sign-out", action: "submit->local-notes-sign-out#clear" } } %>
           <% end %>
         </div>
 

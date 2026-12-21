@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 import { t } from "../lib/translations"
 import {
-  LocalNoteStore, autoTitle, clearAllLocalNotes, exportFilename, isLocalNoteId, localNoteUrl, placement, rowsSignature
+  LocalNoteStore, autoTitle, exportFilename, isLocalNoteId, localNoteUrl, placement, rowsSignature
 } from "../lib/local_temporary_notes"
 import { settleNoteSaves } from "./autosave_controller"
 
@@ -190,12 +190,6 @@ export default class extends Controller {
       this.signature = null
       this.render()
     }
-  }
-
-  // Before the sign-out request leaves, so the next account in this tab finds nothing.
-  signOut() {
-    const storage = sessionStorageOrNull()
-    if (storage) clearAllLocalNotes(storage)
   }
 
   // The new-note modal's "Don't keep": nothing reaches the server.
