@@ -482,8 +482,8 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  # Two nested editor controllers left the outer one without targets, so it
-  # failed to connect ("Missing target element editBtn") on every md note.
+  # An outer editor controller would see none of the inner one's targets and
+  # fail to connect ("Missing target element editBtn").
   test "an md note page has exactly one editor controller, holding its mode buttons" do
     note = notes(:one)
     get root_url(notebook_id: note.notebook_id, folder_id: note.folder_id, note_id: note.id)
