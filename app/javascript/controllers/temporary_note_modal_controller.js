@@ -6,10 +6,11 @@ import { defaultCustomValue, localInputValue, submitDecision } from "../lib/temp
 import { settleNoteSaves } from "./autosave_controller"
 
 // The temporary-note modal: choose the mode and time limit before a note
-// exists (create), or change them later (an existing note's noteUrl set).
+// exists (create), or change them later (an existing note's noteUrl set, or
+// local for a browser-only note, whose form local-temporary-note fills).
 export default class extends Controller {
   static targets = [ "form", "mode", "limit", "expiry", "customInput", "expiresAt", "submit" ]
-  static values = { folderId: String, noteUrl: String, expiresAt: String }
+  static values = { folderId: String, noteUrl: String, expiresAt: String, local: Boolean }
 
   connect() {
     this.modal = bootstrap.Modal.getOrCreateInstance(this.element)
@@ -54,7 +55,8 @@ export default class extends Controller {
     const decision = submitDecision({ mode: this.mode, expiry: this.expiry, customValue: this.customInputTarget.value, now: new Date() })
     if (decision.action === "local") {
       event.preventDefault()
-      this.handOffLocal()
+      if (this.localValue) hideModal(this.modalState, this.modal)
+      else this.handOffLocal()
       return
     }
     if (decision.action === "invalid") {
@@ -82,12 +84,13 @@ export default class extends Controller {
     setTimeout(() => this.formTarget.requestSubmit(this.submitTarget))
   }
 
-  // TODO(phase 2): browser-only notes. Listeners create the sessionStorage
-  // note (create-local) or move this server note into one (switch-to-local).
+  // local_temporary_notes_controller.js creates the sessionStorage note
+  // (create-local) or moves this server note into one (switch-to-local).
+  // A listener that cancels (the switch's confirm declined) keeps the modal open.
   handOffLocal() {
     const name = this.noteUrlValue ? "switch-to-local" : "create-local"
-    this.dispatch(name, { prefix: "temporary-note", detail: { folderId: this.folderIdValue, noteUrl: this.noteUrlValue || null } })
-    hideModal(this.modalState, this.modal)
+    const event = this.dispatch(name, { prefix: "temporary-note", cancelable: true, detail: { folderId: this.folderIdValue, noteUrl: this.noteUrlValue || null } })
+    if (!event.defaultPrevented) hideModal(this.modalState, this.modal)
   }
 
   sync() {

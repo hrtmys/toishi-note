@@ -41,6 +41,8 @@ class HomeController < ApplicationController
     remember_last_position
 
     @current_note = Current.user.notes.find_by(id: params[:note_id])
+    # A browser-only temporary note opens in an empty shell; its body never leaves the tab.
+    @local_note_id = params[:local_note].to_s if @current_note.nil? && params[:local_note].to_s.match?(Note::LOCAL_ID_FORMAT)
 
     # last_viewed_at is pure view history — update_column, never #touch,
     # so merely reading a note doesn't bump updated_at and corrupt the
@@ -54,7 +56,11 @@ class HomeController < ApplicationController
     @pinned_notes = Current.user.notes.pinned
     @temporary_notes = Current.user.notes.temporary_by_expiry
     # Send to Scrap's picker, only needed while a temporary note is open.
-    @scrap_targets = @current_note&.temp? ? Current.user.notes.scrap_targets : []
+    @scrap_targets = @current_note&.temp? || @local_note_id ? Current.user.notes.scrap_targets : []
+    # Lets this tab place its browser-only notes in their folders and name them.
+    # One plucked query: the folders association already joins notebooks.
+    @local_note_folders = Current.user.folders.pluck("folders.id", "folders.notebook_id", "notebooks.name", "folders.name")
+      .to_h { |id, notebook_id, notebook_name, name| [ id, { notebook_id: notebook_id, label: "#{notebook_name} / #{name}" } ] }
 
     # A normal page load pays nothing for this — only the Todos mode
     # loads either query, and only the one its active view needs.

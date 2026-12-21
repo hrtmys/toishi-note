@@ -13,6 +13,21 @@ export default class extends Controller {
     this.applySort()
   }
 
+  // Rows added after the server render (this tab's browser-only temporary
+  // notes) join the current order; one sort per batch of additions. A row
+  // the sort itself moved reconnects too, and must not trigger another.
+  itemTargetConnected(item) {
+    this.seenItems ??= new WeakSet()
+    if (this.seenItems.has(item)) return
+    this.seenItems.add(item)
+    if (this.resortQueued) return
+    this.resortQueued = true
+    queueMicrotask(() => {
+      this.resortQueued = false
+      if (this.sort && this.hasListTarget) this.applySort()
+    })
+  }
+
   setMode(event) {
     this.sort = nextSortState(this.sort, event.currentTarget.dataset.mode)
     this.applySort()

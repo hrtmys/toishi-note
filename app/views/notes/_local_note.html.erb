@@ -1,0 +1,52 @@
+<%# The empty editor shell for a browser-only temporary note: nothing in it
+    comes from the note, which local_temporary_note_controller.js fills from
+    this tab's sessionStorage (docs/product/temporary-note.md §3). Mirrors the
+    server note view in home/index.html.erb. temporary-note supplies Copy. %>
+<div class="p-4 d-flex flex-column h-100"
+    data-controller="temporary-note local-temporary-note"
+    data-local-temporary-note-id-value="<%= local_note_id %>">
+
+  <div data-local-temporary-note-target="missingBanner" class="alert alert-secondary d-none mb-2 py-2 flex-shrink-0" role="alert">
+    <i class="bi <%= NotesHelper::LOCAL_TEMP_NOTE_ICON %> me-2"></i><%= t("temporary_notes.local.missing_banner") %>
+  </div>
+
+  <div id="note_editor_header" class="hover-container d-flex justify-content-between align-items-center border-bottom mb-3 pb-2 flex-shrink-0">
+    <input type="text"
+        id="note_title_input"
+        class="form-control form-control-lg border-0 bg-transparent fw-bold fs-2 mb-0"
+        style="border-radius: 0; outline: none; box-shadow: none; min-width: 0;"
+        placeholder="<%= t("notes.title_placeholder") %>"
+        aria-label="<%= t("notes.title_placeholder") %>"
+        data-local-temporary-note-target="title"
+        data-action="input->local-temporary-note#titleInput blur->local-temporary-note#titleBlur">
+
+    <div class="d-flex flex-shrink-0 align-items-center">
+      <button type="button" class="hover-target btn btn-outline-secondary ms-3" data-action="local-temporary-note#export"><%= t("home.common.export") %></button>
+      <button type="button" class="hover-target btn btn-outline-danger ms-2" data-action="local-temporary-note#delete"
+          data-local-temporary-note-confirm-param="<%= t("home.notes.delete_confirm") %>"><%= t("home.common.delete") %></button>
+    </div>
+
+    <div class="dropdown row-actions-touch flex-shrink-0">
+      <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="dropdown" aria-expanded="false" title="<%= t("home.common.more_actions") %>" aria-label="<%= t("home.common.more_actions") %>">
+        <i class="bi bi-three-dots-vertical"></i>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <li>
+          <button type="button" class="dropdown-item" data-action="local-temporary-note#export">
+            <i class="bi bi-download me-2"></i><%= t("home.common.export") %>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="dropdown-item text-danger" data-action="local-temporary-note#delete"
+              data-local-temporary-note-confirm-param="<%= t("home.notes.delete_confirm") %>">
+            <i class="bi bi-x-lg me-2"></i><%= t("home.common.delete") %>
+          </button>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="flex-grow-1 mt-1 overflow-hidden d-flex flex-column">
+    <%= render partial: "notes/md_editor", locals: { note: nil, local: true, user: user, scrap_targets: scrap_targets } %>
+  </div>
+</div>

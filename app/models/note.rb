@@ -19,6 +19,9 @@ class Note < ApplicationRecord
   EXPIRY_DURATIONS = { "1d" => 1.day, "1w" => 1.week, "1m" => 1.month }.freeze
   DEFAULT_EXPIRY = "1w"
   CUSTOM_EXPIRY = "custom"
+  # A browser-only temporary note's client-side id (lib/local_temporary_notes.js):
+  # the server only ever sees it to hand one back after it took the content.
+  LOCAL_ID_FORMAT = /\A[0-9a-f]{32}\z/
 
   validates :title, presence: true
   # The enum's default only applies when note_type is genuinely unset —
@@ -78,10 +81,10 @@ class Note < ApplicationRecord
   # (ScrapItemsController#promote, content: the scrap's own content) need
   # the exact same title/note_type/notebook wiring, just different
   # note_type/content inputs.
-  def self.create_in_folder!(folder:, notebook:, note_type:, content:, expiry: nil, expires_at: nil)
+  def self.create_in_folder!(folder:, notebook:, note_type:, content:, title: nil, expiry: nil, expires_at: nil)
     note = folder.notes.new(
       notebook: notebook,
-      title: default_title_for(note_type),
+      title: title.presence || default_title_for(note_type),
       note_type: note_type,
       content: content
     )

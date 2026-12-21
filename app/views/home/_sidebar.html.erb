@@ -224,7 +224,7 @@
 
         <div id="notes-list" data-scroll-id="notes" data-controller="scroll" data-folder-id="<%= current_folder&.id %>" class="overflow-y-auto overflow-x-hidden custom-scrollbar-dark flex-grow-1" style="min-height: 0;">
           <% if notes.empty? %>
-            <p class="text-secondary small mb-0"><%= t("home.files.empty") %></p>
+            <p class="text-secondary small mb-0" data-local-temporary-notes-target="emptyFiles"><%= t("home.files.empty") %></p>
           <% else %>
           <ul class="list-unstyled mb-0 pe-2" data-note-sort-target="list">
             <% notes.each do |note| %>

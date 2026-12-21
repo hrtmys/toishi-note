@@ -112,7 +112,9 @@
               <%= t("settings.account.trusted_header_notice", mode: deployment_mode_label) %>
             </p>
           <% else %>
-            <%= button_to t("home.sign_out"), session_path, method: :delete, class: "btn btn-sm btn-outline-secondary" %>
+            <%# Clears this tab's browser-only temporary notes before the request leaves. %>
+            <%= button_to t("home.sign_out"), session_path, method: :delete, class: "btn btn-sm btn-outline-secondary",
+                form: { data: { action: "submit->local-temporary-notes#signOut" } } %>
           <% end %>
         </div>
 

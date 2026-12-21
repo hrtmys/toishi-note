@@ -1,0 +1,5 @@
+<%# Empty until submit: local_temporary_note_controller.js#handOff fills them from
+    this tab's copy, so a browser-only note reaches the server only on that click. %>
+<% %w[folder_id title content local_note_id].each do |field| %>
+  <%= hidden_field_tag field, nil, id: nil, data: { local_note_field: field } %>
+<% end %>

@@ -6,6 +6,9 @@ class NotesController < ApplicationController
     return head :unprocessable_entity unless Note.note_types.key?(note_type)
 
     expiry = expiry_params[:expiry].presence || Note::DEFAULT_EXPIRY if note_type == "temp"
+    # Only a browser-only temporary note handing itself over (switched to a
+    # time limit, or saved as Markdown) brings content and a title along.
+    handoff = local_note_id if note_type.in?(%w[md temp])
     note = nil
     folder = nil
     ActiveRecord::Base.transaction do
@@ -18,15 +21,21 @@ class NotesController < ApplicationController
       # itself.)
       folder = Current.user.folders.lock.find(params[:folder_id])
 
-      note = Note.create_in_folder!(folder: folder, notebook: folder.notebook, note_type: note_type, content: "",
+      note = Note.create_in_folder!(folder: folder, notebook: folder.notebook, note_type: note_type,
+        content: handoff ? params[:content].to_s : "", title: (params[:title].to_s if handoff),
         expiry: expiry, expires_at: expiry_params[:expires_at])
     end
-    flash[:toast] = t("home.notes.flash.created")
+    if handoff
+      hand_off_local_note(handoff)
+      flash[:toast] = t(note.md? ? "temporary_notes.flash.saved_as_markdown" : "temporary_notes.flash.kept_on_server")
+    else
+      flash[:toast] = t("home.notes.flash.created")
+    end
     redirect_to root_path(notebook_id: note.notebook_id, folder_id: note.folder_id, note_id: note.id)
   rescue ActiveRecord::RecordInvalid
     # Only a temporary note's time limit can fail here (a custom time already past).
     flash[:toast] = t("temporary_notes.flash.invalid_expiry")
-    redirect_to root_path(notebook_id: folder.notebook_id, folder_id: folder.id)
+    redirect_to root_path(notebook_id: folder.notebook_id, folder_id: folder.id, local_note: handoff)
   end
 
   def update
@@ -134,9 +143,28 @@ class NotesController < ApplicationController
       scrap_note.scrap_items.create!(content: @note.content)
       @note.destroy!
     end
-    flash[:toast] = t("temporary_notes.flash.sent_to_scrap", title: scrap_note.title)
-    flash[:toast_link] = { "url" => note_home_path(scrap_note), "label" => t("temporary_notes.flash.open_scrap") }
+    sent_to_scrap_toast(scrap_note)
     redirect_to root_path(notebook_id: @note.notebook_id, folder_id: @note.folder_id)
+  end
+
+  # Send to Scrap for a browser-only temporary note: its content arrives
+  # here for the first time. The browser removes its copy only on success.
+  def send_local_to_scrap
+    local_id = local_note_id
+    return head :unprocessable_entity unless local_id
+
+    folder = Current.user.folders.find_by(id: params[:folder_id])
+    scrap_note = Current.user.notes.scrap.find_by(id: params[:scrap_note_id])
+    content = params[:content].to_s
+    if scrap_note.nil? || content.blank?
+      flash[:toast] = t(scrap_note.nil? ? "temporary_notes.flash.send_failed" : "temporary_notes.flash.nothing_to_send")
+      return redirect_to root_path(notebook_id: folder&.notebook_id, folder_id: folder&.id, local_note: local_id)
+    end
+
+    scrap_note.scrap_items.create!(content: content)
+    sent_to_scrap_toast(scrap_note)
+    hand_off_local_note(local_id)
+    redirect_to root_path(notebook_id: folder&.notebook_id, folder_id: folder&.id)
   end
 
   def save_as_markdown
@@ -186,6 +214,21 @@ class NotesController < ApplicationController
 
     flash[:toast] = t("temporary_notes.flash.expired")
     redirect_to root_path
+  end
+
+  def local_note_id
+    id = params[:local_note_id].to_s
+    id if id.match?(Note::LOCAL_ID_FORMAT)
+  end
+
+  # The page this redirects to tells the browser to drop its copy (local_temporary_notes_controller.js).
+  def hand_off_local_note(local_id)
+    flash[:local_note_handed_off] = local_id
+  end
+
+  def sent_to_scrap_toast(scrap_note)
+    flash[:toast] = t("temporary_notes.flash.sent_to_scrap", title: scrap_note.title)
+    flash[:toast_link] = { "url" => note_home_path(scrap_note), "label" => t("temporary_notes.flash.open_scrap") }
   end
 
   def note_home_path(note)

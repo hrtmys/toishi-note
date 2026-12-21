@@ -1,4 +1,5 @@
-// Mode params (organize/todos/view) reopen a mode, not a note, so they're never replayed.
+// Mode params (organize/todos/view) reopen a mode, not a note, so they're never
+// replayed; nor is a browser-only note, which another tab doesn't have.
 export function rememberablePath(href, origin) {
   let url
   try {
@@ -12,6 +13,7 @@ export function rememberablePath(href, origin) {
   url.searchParams.delete("organize")
   url.searchParams.delete("todos")
   url.searchParams.delete("view")
+  url.searchParams.delete("local_note")
 
   return url.href
 }

@@ -66,6 +66,7 @@ en:
       heading: "Organize"
       back: "← Back"
       empty: "No notebooks yet."
+      local_orphans: "Not in a folder (this tab only)"
     todos:
       back: "Back"
       view_project: "By project"
@@ -324,6 +325,12 @@ en:
       sent_to_scrap: "Sent to “%{title}”."
       open_scrap: "Open"
       saved_as_markdown: "Saved as a Markdown note."
+      kept_on_server: "Now kept on the server until its time limit."
+    local:
+      kept_label: "Kept only in this tab — not saved to the server"
+      kept_label_short: "This tab only"
+      caveat: "Kept only in this tab. Not saved to the server. It survives a reload, and duplicating the tab or restoring a closed one can bring it back. The browser and its extensions can still read it. Click to change the mode."
+      missing_banner: "This temporary note isn't in this tab. A note kept only in a tab can't be opened from another tab, browser, or device."
   compare:
     modal_title: "Compare"
     before_label: "Before"
@@ -409,6 +416,18 @@ en:
     temporary_notes:
       expired: "This temporary note has expired — your last changes weren't saved."
       expires_at: "Vanishes at %{time} — click to change"
+      local:
+        default_title: "Untitled temporary note"
+        no_folder: "Not in a folder"
+        created: "Note created."
+        renamed: "Note renamed."
+        deleted: "Note deleted."
+        quota: "This tab's storage is full — your latest text is only in the editor. Copy it or send it somewhere before leaving this note."
+        offline: "You're offline — this needs a connection."
+        needs_folder: "Move this note into a folder first (Organize)."
+        switch_confirm: "Keep this note only in this tab? It will be deleted from the server, and other tabs and devices will no longer have it."
+        switched: "Now kept only in this tab."
+        switch_failed: "Couldn't delete it from the server. It may still be there, and a copy is now also kept in this tab."
     forms:
       adding: "Adding…"
       add_failed: "Couldn't add that — check your connection."

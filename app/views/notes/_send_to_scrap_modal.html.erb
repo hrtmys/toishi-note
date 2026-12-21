@@ -1,10 +1,13 @@
 <%# Send to Scrap's picker: every live Scrap note, most recently viewed first,
-    the first one preselected (docs/product/temporary-note.md §5). %>
+    the first one preselected (docs/product/temporary-note.md §5). local: a
+    browser-only note, whose content goes along with the pick. %>
+<% local = local_assigns.fetch(:local, false) %>
 <div class="modal fade" id="sendToScrapModal" tabindex="-1" aria-labelledby="sendToScrapModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
-      <%= form_with url: send_to_scrap_note_path(note), method: :post,
-          data: { turbo_frame: "_top", action: "submit->temporary-note#settleThenSubmit" } do %>
+      <%= form_with url: local ? send_local_to_scrap_notes_path : send_to_scrap_note_path(note), method: :post,
+          data: { turbo_frame: "_top", action: local ? "submit->local-temporary-note#handOff" : "submit->temporary-note#settleThenSubmit" } do %>
+        <%= render partial: "notes/local_note_fields" if local %>
         <div class="modal-header">
           <h5 class="modal-title" id="sendToScrapModalLabel"><%= t("temporary_notes.send_to_scrap.title") %></h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<%= t("home.common.close") %>"></button>

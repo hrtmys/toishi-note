@@ -6,7 +6,7 @@ import { folderMoveRequest, noteMoveRequest, notebookReorderRequest } from "../l
 // lazily loaded via connect(). esbuild's ".digested" chunk names keep
 // dynamic-import chunks from being 404'd by Propshaft.
 export default class extends Controller {
-  static targets = [ "notebookList", "folderList", "noteList" ]
+  static targets = [ "notebookList", "folderList", "noteList", "localOrphanList" ]
 
   connect() {
     import("sortablejs").then(({ default: Sortable }) => {
@@ -21,11 +21,13 @@ export default class extends Controller {
   notebookListTargetConnected(element) { this.bindNotebookList(element) }
   folderListTargetConnected(element) { this.bindFolderList(element) }
   noteListTargetConnected(element) { this.bindNoteList(element) }
+  localOrphanListTargetConnected(element) { this.bindLocalOrphanList(element) }
 
   initializeAllLists() {
     this.notebookListTargets.forEach((element) => this.bindNotebookList(element))
     this.folderListTargets.forEach((element) => this.bindFolderList(element))
     this.noteListTargets.forEach((element) => this.bindNoteList(element))
+    this.localOrphanListTargets.forEach((element) => this.bindLocalOrphanList(element))
   }
 
   bindNotebookList(element) {
@@ -77,6 +79,7 @@ export default class extends Controller {
       handle: ".organize-drag-handle",
       forceFallback: true,
       onEnd: (event) => {
+        if (this.movedLocalNote(event)) return
         const request = noteMoveRequest({
           noteId: event.item.dataset.noteId,
           targetFolderId: event.to.dataset.folderId,
@@ -85,6 +88,27 @@ export default class extends Controller {
         if (request) this.patch(request.url, request.body, t("organize.note_moved"))
       }
     })
+  }
+
+  // Browser-only temporary notes whose folder is gone: they can be dragged
+  // out into a folder, and nothing can be dropped in.
+  bindLocalOrphanList(element) {
+    if (!this.Sortable) return
+
+    new this.Sortable(element, {
+      group: { name: "organize-notes", put: false },
+      handle: ".organize-drag-handle",
+      forceFallback: true,
+      onEnd: (event) => this.movedLocalNote(event)
+    })
+  }
+
+  // A browser-only row moves in this tab only (local_temporary_notes_controller.js), never on the server.
+  movedLocalNote(event) {
+    const id = event.item.dataset.localNoteId
+    if (!id) return false
+    if (event.to !== event.from) this.dispatch("local-note-moved", { detail: { id, folderId: event.to.dataset.folderId } })
+    return true
   }
 
   // successMessage is omitted for the plain reorder endpoints (notebook

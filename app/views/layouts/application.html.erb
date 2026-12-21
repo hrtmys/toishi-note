@@ -13,6 +13,8 @@
         the request/response strings Rails already renders server-side.
         See app/javascript/lib/translations.js. %>
     <meta name="translations" content="<%= t("js").to_json %>">
+    <%# Keys this tab's browser-only temporary notes per account (lib/local_temporary_notes.js). %>
+    <% if Current.user %><meta name="current-user-id" content="<%= Current.user.id %>"><% end %>
 
     <%= yield :head %>
 

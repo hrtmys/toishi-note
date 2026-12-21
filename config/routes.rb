@@ -46,6 +46,9 @@ Rails.application.routes.draw do
   end
 
   resources :notes, only: [ :create, :update, :destroy ] do
+    collection do
+      post :send_local_to_scrap
+    end
     member do
       get :export
       patch :move

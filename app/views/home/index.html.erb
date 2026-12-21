@@ -1,8 +1,16 @@
-<% if @current_note %>
+<% if @current_note || @local_note_id %>
   <%# The editor's live queue state can't be restored from a cloned page. %>
   <% content_for :head do %><meta name="turbo-cache-control" content="no-cache"><% end %>
 <% end %>
-<div class="container-fluid vh-100 d-flex flex-column p-0">
+<%# Places this tab's browser-only temporary notes (docs/product/temporary-note.md §3)
+    among the server-rendered rows, and re-places them on every render. %>
+<div class="container-fluid vh-100 d-flex flex-column p-0"
+    data-controller="local-temporary-notes"
+    data-local-temporary-notes-folders-value="<%= @local_note_folders.to_json %>"
+    data-local-temporary-notes-current-folder-id-value="<%= @current_folder&.id %>"
+    data-local-temporary-notes-current-id-value="<%= @local_note_id %>"
+    data-local-temporary-notes-handed-off-value="<%= flash[:local_note_handed_off] %>"
+    data-action="temporary-note:create-local->local-temporary-notes#createLocal temporary-note:switch-to-local->local-temporary-notes#switchToLocal organize:local-note-moved->local-temporary-notes#moved">
   <div class="row g-0 flex-grow-1 overflow-hidden">
 
     <%= render partial: "home/sidebar", locals: {
@@ -105,6 +113,8 @@
             </div>
 
           </div>
+        <% elsif @local_note_id %>
+          <%= render partial: "notes/local_note", locals: { local_note_id: @local_note_id, user: Current.user, scrap_targets: @scrap_targets } %>
         <% else %>
           <div class="h-100 d-flex align-items-center justify-content-center text-secondary flex-column p-4 text-center" style="opacity: 0.7;">
             <i class="bi bi-journal-text display-1 mb-3 text-muted"></i>
@@ -126,4 +136,5 @@
     <%= render partial: "notes/temporary_note_modal", locals: { modal_id: "temporaryNoteModal", folder: @current_folder, note: nil } %>
   <% end %>
   <%= render partial: "home/palette", locals: { notes: @palette_notes } %>
+  <%= render partial: "home/local_note_templates" %>
 </div>

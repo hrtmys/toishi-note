@@ -1,7 +1,12 @@
+<%# local: a browser-only temporary note's shell (notes/_local_note.html.erb), with no
+    note record. Its text is saved to this tab only, so no autosave or image upload. %>
+<% local = local_assigns.fetch(:local, false) %>
+<% temp = local || note.temp? %>
+<% hint_id = local ? "local-note-tab-hint" : "note-#{note.id}-tab-hint" %>
 <div data-controller="editor" class="h-100 d-flex flex-column">
-  <div class="d-flex flex-wrap <%= note.temp? ? "justify-content-between" : "justify-content-end" %> align-items-center gap-2 mb-2 flex-shrink-0">
-    <% if note.temp? %>
-      <%= render partial: "notes/temporary_note_toolbar", locals: { note: note } %>
+  <div class="d-flex flex-wrap <%= temp ? "justify-content-between" : "justify-content-end" %> align-items-center gap-2 mb-2 flex-shrink-0">
+    <% if temp %>
+      <%= render partial: "notes/temporary_note_toolbar", locals: { note: note, local: local } %>
     <% end %>
     <div class="btn-group shadow-sm" role="group">
       <button type="button" class="btn btn-sm btn-outline-secondary" data-action="click->editor#showEdit" data-editor-target="editBtn" title="<%= t("editor.modes.edit_only") %>">
@@ -17,19 +22,33 @@
   </div>
   <div class="d-flex flex-grow-1 overflow-hidden gap-2 position-relative">
     <div class="d-flex flex-column w-50 h-100 transition-width" data-editor-target="editorContainer">
-      <textarea
-          name="note[content]"
-          class="form-control flex-grow-1 border bg-white custom-scrollbar-light p-3 shadow-sm rounded font-monospace-cjk"
-          style="resize: none; outline: none;"
-          data-controller="autosave image-upload word-paste list-continuation editor-shortcuts"
-          data-action="input->autosave#save compositionstart->autosave#compositionstart compositionend->autosave#compositionend input->editor#updatePreview paste->word-paste#paste paste->image-upload#paste paste->editor-shortcuts#paste drop->image-upload#drop dragover->image-upload#dragover keydown->list-continuation#keydown keydown->editor-shortcuts#keydown blur->list-continuation#blur"
-          aria-describedby="note-<%= note.id %>-tab-hint"
-          data-autosave-url-value="<%= note_path(note) %>"
-          data-image-upload-url-value="<%= note_images_path(note) %>"
-          data-editor-target="textarea"
-          placeholder="<%= t("editor.content_placeholder") %>"
-      ><%= note.content %></textarea>
-      <span id="note-<%= note.id %>-tab-hint" class="visually-hidden"><%= t("notes.editor.tab_hint") %></span>
+      <% if local %>
+        <textarea
+            name="note[content]"
+            class="form-control flex-grow-1 border bg-white custom-scrollbar-light p-3 shadow-sm rounded font-monospace-cjk"
+            style="resize: none; outline: none;"
+            data-controller="word-paste list-continuation editor-shortcuts"
+            data-action="input->local-temporary-note#contentInput input->editor#updatePreview paste->word-paste#paste paste->editor-shortcuts#paste keydown->list-continuation#keydown keydown->editor-shortcuts#keydown blur->list-continuation#blur"
+            aria-describedby="<%= hint_id %>"
+            data-editor-target="textarea"
+            data-local-temporary-note-target="content"
+            placeholder="<%= t("editor.content_placeholder") %>"
+        ></textarea>
+      <% else %>
+        <textarea
+            name="note[content]"
+            class="form-control flex-grow-1 border bg-white custom-scrollbar-light p-3 shadow-sm rounded font-monospace-cjk"
+            style="resize: none; outline: none;"
+            data-controller="autosave image-upload word-paste list-continuation editor-shortcuts"
+            data-action="input->autosave#save compositionstart->autosave#compositionstart compositionend->autosave#compositionend input->editor#updatePreview paste->word-paste#paste paste->image-upload#paste paste->editor-shortcuts#paste drop->image-upload#drop dragover->image-upload#dragover keydown->list-continuation#keydown keydown->editor-shortcuts#keydown blur->list-continuation#blur"
+            aria-describedby="<%= hint_id %>"
+            data-autosave-url-value="<%= note_path(note) %>"
+            data-image-upload-url-value="<%= note_images_path(note) %>"
+            data-editor-target="textarea"
+            placeholder="<%= t("editor.content_placeholder") %>"
+        ><%= note.content %></textarea>
+      <% end %>
+      <span id="<%= hint_id %>" class="visually-hidden"><%= t("notes.editor.tab_hint") %></span>
     </div>
 
     <div class="w-50 h-100 overflow-y-auto custom-scrollbar-light p-4 bg-white rounded shadow-sm border markdown-content transition-width" data-editor-target="previewArea"></div>
@@ -106,9 +125,9 @@
     </div>
   </div>
 
-  <% if note.temp? %>
-    <%= render partial: "notes/temporary_note_modal", locals: { modal_id: "temporaryNoteSettingsModal", folder: nil, note: note } %>
-    <%= render partial: "notes/send_to_scrap_modal", locals: { note: note, scrap_targets: scrap_targets } %>
+  <% if temp %>
+    <%= render partial: "notes/temporary_note_modal", locals: { modal_id: "temporaryNoteSettingsModal", folder: nil, note: note, local: local } %>
+    <%= render partial: "notes/send_to_scrap_modal", locals: { note: note, local: local, scrap_targets: scrap_targets } %>
   <% end %>
 
   <%# The Compare modal — opened from the FAB's "Set as Before"/"Set as After"
