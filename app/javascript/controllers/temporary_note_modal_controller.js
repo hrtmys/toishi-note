@@ -25,14 +25,15 @@ export default class extends Controller {
   }
 
   // Focus is still outside the modal while it fades in, so an Enter pressed
-  // that early is held here and submitted once the modal is shown.
+  // that early is held here and submitted once the modal is shown. A repeat
+  // is the Enter that opened it, still held down, so it submits nothing.
   show() {
     this.earlyEnter = false
     this.stopCatchingEarlyEnter()
     this.catchEarlyEnter = (event) => {
       if (event.key !== "Enter" || event.isComposing) return
       event.preventDefault()
-      this.earlyEnter = true
+      if (!event.repeat) this.earlyEnter = true
     }
     document.addEventListener("keydown", this.catchEarlyEnter, true)
   }
