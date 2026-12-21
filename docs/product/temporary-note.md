@@ -44,7 +44,7 @@ The rule: **with no time limit, nothing reaches the server; with a time limit, t
 
   It is a *durability* promise, not a *security* one: browser memory and extensions can still read it. The UI says "Kept only in this tab. Not saved to the server." with that caveat, never "secure" or "private".
 - **Size.** If `sessionStorage` refuses a write (quota), show a warning toast and keep the text in the editor. Never drop it silently.
-- **Works offline,** since it needs no network. Only the actions that send something are disabled.
+- **Works offline once open.** A note that is already open keeps working without a network: editing and Copy. Only the actions that send something are disabled. Creating or opening one still loads the empty editor page from the server, so that needs a connection until the v0.4 offline work caches the page.
 
 ## 4. Keep until… (server, timed)
 
