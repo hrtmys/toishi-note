@@ -265,10 +265,6 @@ en:
       keep_mine: "Keep mine"
     editor:
       tab_hint: "Tab indents. Press Esc, then Tab, to move focus out of the editor."
-  # Backs the "paste two texts, see a word-level diff" panel — shared as-is
-  # between the md editor's Compare tab and the standalone tool under
-  # Settings (see app/views/shared/_compare_panel.html.erb), so these keys
-  # live at the top level rather than under either.
   # docs/product/temporary-note.md. Never call these "secure" or "private" (§3).
   temporary_notes:
     modes:
@@ -331,6 +327,10 @@ en:
       kept_label_short: "This tab only"
       caveat: "Kept only in this tab. Not saved to the server. It survives a reload, and duplicating the tab or restoring a closed one can bring it back. The browser and its extensions can still read it. Click to change the mode."
       missing_banner: "This temporary note isn't in this tab. A note kept only in a tab can't be opened from another tab, browser, or device."
+  # Backs the "paste two texts, see a word-level diff" panel — shared as-is
+  # between the md editor's Compare tab and the standalone tool under
+  # Settings (see app/views/shared/_compare_panel.html.erb), so these keys
+  # live at the top level rather than under either.
   compare:
     modal_title: "Compare"
     before_label: "Before"
