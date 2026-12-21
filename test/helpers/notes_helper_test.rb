@@ -11,6 +11,7 @@ class NotesHelperTest < ActionView::TestCase
     freeze_time do
       assert_equal "1d", label(36.hours)
       assert_equal "1h", label(90.minutes)
+      assert_equal "23h", label(1.day - 30.minutes)
     end
   end
 
@@ -23,7 +24,6 @@ class NotesHelperTest < ActionView::TestCase
 
   test "under an hour counts whole minutes up, and never shows zero" do
     freeze_time do
-      assert_equal "23h", label(1.day - 30.minutes)
       assert_equal "50m", label(50.minutes - 30.seconds)
       assert_equal "1m", label(5.seconds)
       assert_equal "1m", label(-1.minute)
