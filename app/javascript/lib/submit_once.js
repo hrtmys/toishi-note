@@ -1,7 +1,6 @@
-// One submission at a time for a form that creates or moves a note
-// (docs/product/temporary-note.md §5-§7): a second click or Enter in flight
-// would make a second copy. The state is the form's dataset, so every
-// controller on the form sees the same flag.
+// One submission at a time for a form that creates or moves a note: a second
+// click or Enter in flight would make a second copy. The state lives in the
+// form's dataset, so every controller on the form sees the same flag.
 
 // Taken by the first submit; false when one is already in flight.
 export function claimSubmit(dataset) {
