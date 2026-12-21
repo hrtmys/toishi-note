@@ -24,7 +24,7 @@ The rule: **with no time limit, nothing reaches the server; with a time limit, t
 
 ## 2. What both modes share
 
-- **Created from the files pane,** with the same new-note button, in the open folder. **There can be as many as needed in either mode.** No one-per-tab limit.
+- **Created from the files pane,** with a new-note button that opens a modal for the mode and time limit (§7), in the open folder. **There can be as many as needed in either mode.** No one-per-tab limit.
 - **Filed in a folder.** Both appear in their folder's file list, with an icon that shows the mode (a tab icon for "don't keep", a clock with the remaining time for "keep until…"). Both can be renamed, moved, and deleted.
 - **Same editor.** Written with the same Markdown editor and preview as a Markdown note (list continuation, shortcuts, `lib/markdown_renderer.js`). No new editor or rendering library.
 - **Same sidebar section.** A "Temporary notes" section in the sidebar, built like the pinned section, lists every live temporary note of both modes across all notebooks, with its folder as a tooltip. It works as a drafts inbox. Notes with a time limit come first, soonest to expire first, then this tab's browser-only notes, newest first. The section is hidden when there are none.
@@ -77,7 +77,13 @@ On failure nothing is removed.
 
 ## 7. Default mode at creation
 
-**Keep until… 1 week from the last edit** (decided 2026-12-21). The main use is a draft that is checked the next day, and with this default a forgotten choice can't lose it. "Don't keep" is one click away, for content that shouldn't reach the server. That click has to happen **before** the content is typed: a new note is created on the server as soon as it is made. So the new-note menu offers both modes up front ("Temporary note" and "Temporary note — this tab only"), and doesn't make the user switch afterwards.
+**Keep until… 1 week from the last edit** (decided 2026-12-21). The main use is a draft that is checked the next day, and with this default a forgotten choice can't lose it. "Don't keep" is one click away, for content that shouldn't reach the server. That choice has to be made **before** anything is typed, because a server note exists from the moment it is created. So clicking the new-temporary-note button opens a small **modal** first:
+
+- **Mode:** "Keep until…" (selected) or "Don't keep (this tab only)".
+- **Time limit**, shown while "Keep until…" is selected: 1 day / **1 week** (selected) / 1 month / custom date and time, with the one-line backup note from §4.
+- **Create** (Enter): with nothing changed, Enter creates a 1-week note, so the default costs one extra keystroke. **Cancel** (Esc) creates nothing.
+
+Only after Create is the server note made (or the browser-only note stored). The same modal, without the Create step, changes the mode or time of an existing note (§6).
 
 ## 8. Relation to other roadmap items
 
