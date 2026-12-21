@@ -18,7 +18,7 @@ Each temporary note has one of two modes, and both behave the same way wherever 
 | Mode | Label | Where the body lives | When it vanishes |
 |---|---|---|---|
 | **Don't keep** | 残さない | This browser tab's `sessionStorage` only. Never sent to the server. | When the tab's session storage goes (§3). |
-| **Keep until…** | 時間で残す | The server, like any other note. | At its time limit, deleted for good (§4). |
+| **Keep until…** (default) | 時間で残す | The server, like any other note. | At its time limit, deleted for good (§4). |
 
 The rule: **with no time limit, nothing reaches the server; with a time limit, the note is stored on the server and the time limit deletes it.**
 
@@ -49,12 +49,16 @@ The rule: **with no time limit, nothing reaches the server; with a time limit, t
 ## 4. Keep until… (server, timed)
 
 - **An ordinary note while it lives:** in its folder, autosaved with the same `lock_version` conflict handling, searchable, in the palette, pinnable, exportable, and readable on every device. Offline it follows the normal-note rule: readable, not editable.
+- **Default: 1 week from the last edit.** A new temporary note starts in this mode.
 - **Picker:** 1 day / 1 week / 1 month / a custom date and time.
   - A duration counts from the last edit: each content update moves `expires_at`, and reads don't.
   - A custom date and time is fixed and doesn't move.
   - It can be changed at any time.
-- **At expiry it is deleted, not archived or trashed.** An hourly Solid Queue job deletes expired temporary notes, images included. Until it runs, an expired note must already be unreachable: not listed, not openable, not editable, and not in the palette or search.
-- **Backups.** A backup taken while the note lives contains it, and deleting the note doesn't reach into old backups. The picker says so in one line.
+- **At expiry it disappears, and it is deleted later.** It is neither archived nor trashed.
+  - **Hidden at once.** `expires_at` itself is the flag. Every read path filters out temporary notes whose `expires_at` is in the past: the file list, the sidebar section, the palette, search, opening, editing, and export. So a note disappears the moment its time passes, without waiting for any job. The check is one comparison against an indexed column, which costs nothing measurable. What matters is that **no** path skips it, so it belongs in the scope every note query already goes through, and gets one test per path.
+  - **Deleted weekly.** A weekly Solid Queue job (`recurring.yml`) physically deletes expired temporary notes, images included. Deleting them more often would buy nothing the filter doesn't already give, so the delete can be infrequent and lightweight.
+  - **Updates to an expired note are refused as well,** so an autosave from a tab left open can't bring one back. The client shows that the note has expired.
+- **Backups.** The body stays in the database until the weekly delete, up to 7 days after expiry, so a backup taken before then contains it. Deleting the note doesn't reach into old backups. The picker says so in one line.
 
 ## 5. Getting something out of it
 
@@ -73,7 +77,7 @@ On failure nothing is removed.
 
 ## 7. Default mode at creation
 
-**Don't keep.** That matches the original intent, where nothing reaches the server unless asked. To keep a draft for the next day, set a time limit. *Open to change:* if a draft that was meant to be kept keeps getting lost because no time was set, switch the default to "1 week".
+**Keep until… 1 week from the last edit** (decided 2026-12-21). The main use is a draft that is checked the next day, and with this default a forgotten choice can't lose it. "Don't keep" is one click away, for content that shouldn't reach the server. That click has to happen **before** the content is typed: a new note is created on the server as soon as it is made. So the new-note menu offers both modes up front ("Temporary note" and "Temporary note — this tab only"), and doesn't make the user switch afterwards.
 
 ## 8. Relation to other roadmap items
 
