@@ -12,6 +12,10 @@ All notable changes to this project are documented here. Format loosely follows 
 ### Changed
 - Note titles and bodies are filtered from the request log.
 
+### Fixed
+- Right after signing in, messages shown by the page (toasts and the like) appeared in English for a Japanese account until a reload.
+- Opening a Markdown note no longer logs a "Missing target element" error in the browser console.
+
 ## [0.2.2] — 2026-12-19
 
 The editing-correctness stage from the 2026-09-28 bug hunt: autosave, lists, the preview and TODOs stop tripping up ordinary writing. No migrations.
