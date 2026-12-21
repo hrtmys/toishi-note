@@ -426,6 +426,7 @@ en:
         offline: "You're offline — this needs a connection."
         needs_folder: "Move this note into a folder first (Organize)."
         switch_confirm: "Keep this note only in this tab? It will be deleted from the server, and other tabs and devices will no longer have it."
+        switch_confirm_images: "Keep this note only in this tab? It will be deleted from the server, and other tabs and devices will no longer have it. Its images will be deleted too, and their links in the note will no longer display."
         switched: "Now kept only in this tab."
         switch_failed: "Couldn't delete it from the server. It may still be there, and a copy is now also kept in this tab."
     forms:

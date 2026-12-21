@@ -58,6 +58,15 @@ class LocalTemporaryNotesTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "every form that hands the note over holds a second submit, and the modal's own check runs before the hand-off" do
+    open_local
+
+    [ send_local_to_scrap_notes_path, notes_path ].each do |action|
+      assert_select "form[action=?][data-controller~=submit-once][data-action^=?]", action, "submit->submit-once#guard:capture "
+    end
+    assert_select "#temporaryNoteSettingsModal form[data-action*=?]", "submit->temporary-note-modal#submit submit->local-temporary-note#handOff"
+  end
+
   test "the shell's wording never calls it secure or private" do
     open_local
 

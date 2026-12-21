@@ -4,13 +4,14 @@ import { t } from "../lib/translations"
 import { hideModal, installModalHideQueue } from "../lib/modal"
 import { defaultCustomValue, localInputValue, submitDecision } from "../lib/temporary_note"
 import { settleNoteSaves } from "./autosave_controller"
+import { claimSubmit, releaseSubmit } from "../lib/submit_once"
 
 // The temporary-note modal: choose the mode and time limit before a note
 // exists (create), or change them later (an existing note's noteUrl set, or
 // local for a browser-only note, whose form local-temporary-note fills).
 export default class extends Controller {
   static targets = [ "form", "mode", "limit", "expiry", "customInput", "expiresAt", "submit" ]
-  static values = { folderId: String, noteUrl: String, expiresAt: String, local: Boolean }
+  static values = { folderId: String, noteUrl: String, expiresAt: String, local: Boolean, hasImages: Boolean }
 
   connect() {
     this.modal = bootstrap.Modal.getOrCreateInstance(this.element)
@@ -47,8 +48,9 @@ export default class extends Controller {
   }
 
   async submit(event) {
-    if (this.settled) {
-      this.settled = false
+    const form = this.formTarget
+    if (form.dataset.settled) {
+      delete form.dataset.settled
       return
     }
 
@@ -71,15 +73,18 @@ export default class extends Controller {
 
     // Changing an existing note's limit bumps its version, so typed text must land first.
     event.preventDefault()
+    // Held from the click on, so a second Enter while saves settle is dropped (submit-once).
+    if (!claimSubmit(form.dataset)) return
     this.submitTarget.disabled = true
     const ok = await settleNoteSaves(this.noteUrlValue)
     this.submitTarget.disabled = false
     if (!ok) {
+      releaseSubmit(form.dataset)
       hideModal(this.modalState, this.modal)
       window.dispatchEvent(new CustomEvent("toast:show", { detail: { message: t("autosave.save_failed") } }))
       return
     }
-    this.settled = true
+    form.dataset.settled = "true"
     // A submit requested while this one is still dispatching is silently dropped.
     setTimeout(() => this.formTarget.requestSubmit(this.submitTarget))
   }
@@ -88,9 +93,22 @@ export default class extends Controller {
   // (create-local) or moves this server note into one (switch-to-local).
   // A listener that cancels (the switch's confirm declined) keeps the modal open.
   handOffLocal() {
+    // Held until the modal is hidden, so a second Enter during the fade makes no second note.
+    if (!claimSubmit(this.formTarget.dataset)) return
     const name = this.noteUrlValue ? "switch-to-local" : "create-local"
-    const event = this.dispatch(name, { prefix: "temporary-note", cancelable: true, detail: { folderId: this.folderIdValue, noteUrl: this.noteUrlValue || null } })
-    if (!event.defaultPrevented) hideModal(this.modalState, this.modal)
+    const event = this.dispatch(name, { prefix: "temporary-note", cancelable: true, detail: { folderId: this.folderIdValue, noteUrl: this.noteUrlValue || null, hasImages: this.hasImagesValue } })
+    if (event.defaultPrevented) {
+      releaseSubmit(this.formTarget.dataset)
+      return
+    }
+    this.handedOffLocal = true
+    hideModal(this.modalState, this.modal)
+  }
+
+  hidden() {
+    if (!this.handedOffLocal) return
+    this.handedOffLocal = false
+    releaseSubmit(this.formTarget.dataset)
   }
 
   sync() {

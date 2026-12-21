@@ -8,6 +8,8 @@ module NotesHelper
   DEFAULT_NOTE_ICON = "bi-file-earmark-text"
   # A browser-only temporary note: the tab it lives in, next to the timed one's clock.
   LOCAL_TEMP_NOTE_ICON = "bi-window"
+  # A form that creates or moves a note goes out once (submit_once_controller.js).
+  SUBMIT_ONCE_ACTIONS = "submit->submit-once#guard:capture turbo:submit-start->submit-once#started turbo:submit-end->submit-once#ended".freeze
 
   def note_icon_class(note)
     NOTE_TYPE_ICONS.fetch(note.note_type, DEFAULT_NOTE_ICON)

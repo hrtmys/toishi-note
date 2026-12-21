@@ -74,6 +74,7 @@ On failure nothing is removed.
 
 - **Don't keep → keep until…:** choosing a time sends the note's title and content to the server, creates a server note in the same folder, and then removes the browser copy. Apart from §5, this is the only way a browser-only note's content reaches the server.
 - **Keep until… → don't keep:** after a confirm, the content moves into a new browser-only note in this tab, and the server note is deleted.
+  Images can't be kept in the tab, so they are deleted with the server note; when the note has any, the confirm says so, and that their links in the note will no longer display.
 
 ## 7. Default mode at creation
 

@@ -112,7 +112,8 @@ export default class extends Controller {
   // in this tab is removed only once the server has taken it.
   handOff(event) {
     const form = event.target
-    if (form.querySelector("input[name='mode']:checked")?.value === "local") return
+    // The modal's own submit action runs first and may have kept it (an invalid time, "Don't keep").
+    if (event.defaultPrevented || form.querySelector("input[name='mode']:checked")?.value === "local") return
 
     const block = (message) => {
       event.preventDefault()

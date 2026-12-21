@@ -6,7 +6,8 @@
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
       <%= form_with url: local ? send_local_to_scrap_notes_path : send_to_scrap_note_path(note), method: :post,
-          data: { turbo_frame: "_top", action: local ? "submit->local-temporary-note#handOff" : "submit->temporary-note#settleThenSubmit" } do %>
+          data: { turbo_frame: "_top", controller: "submit-once",
+                  action: "#{NotesHelper::SUBMIT_ONCE_ACTIONS} #{local ? "submit->local-temporary-note#handOff" : "submit->temporary-note#settleThenSubmit"}" } do %>
         <%= render partial: "notes/local_note_fields" if local %>
         <div class="modal-header">
           <h5 class="modal-title" id="sendToScrapModalLabel"><%= t("temporary_notes.send_to_scrap.title") %></h5>

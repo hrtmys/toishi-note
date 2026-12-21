@@ -378,6 +378,51 @@ class TemporaryNotesTest < ActionDispatch::IntegrationTest
     assert_equal I18n.t("temporary_notes.flash.saved_as_markdown"), flash[:toast]
   end
 
+  test "every form that creates or moves a temporary note holds a second submit" do
+    home(note: @note)
+
+    [ save_as_markdown_note_path(@note), send_to_scrap_note_path(@note), expiry_note_path(@note), notes_path ].each do |action|
+      assert_select "form[action=?][data-controller~=submit-once]", action
+      assert_select "form[action=?][data-action^=?]", action, "submit->submit-once#guard:capture "
+      assert_select "form[action=?][data-action*='turbo:submit-end->submit-once#ended']", action
+    end
+  end
+
+  # --- Switching to "Don't keep" (§6) ------------------------------------------
+
+  test "the settings modal tells the switch whether the note has images, which the tab can't keep" do
+    home(note: @note)
+    assert_select "#temporaryNoteSettingsModal[data-temporary-note-modal-has-images-value=false]"
+
+    @note.images.attach(io: StringIO.new("fake image"), filename: "shot.png", content_type: "image/png")
+    home(note: @note)
+    assert_select "#temporaryNoteSettingsModal[data-temporary-note-modal-has-images-value=true]"
+  end
+
+  test "the switch's delete answers a bare 204 and leaves no toast for the next page" do
+    delete note_url(@note, moved_to_tab: 1)
+
+    assert_response :no_content
+    assert_not Note.exists?(@note.id)
+    assert_nil flash[:toast]
+  end
+
+  test "the switch's delete with the sign-in gone is a redirect to sign in, and deletes nothing" do
+    cookies.delete("session_id")
+    delete note_url(@note, moved_to_tab: 1)
+
+    assert_redirected_to new_session_path
+    assert Note.exists?(@note.id)
+  end
+
+  test "moved_to_tab only changes a temporary note's delete" do
+    md = @folder.notes.create!(notebook: @notebook, title: "Plain", note_type: "md")
+    delete note_url(md, moved_to_tab: 1)
+
+    assert_response :redirect
+    assert_equal I18n.t("home.notes.flash.deleted"), flash[:toast]
+  end
+
   test "the ways out refuse another user's temporary note" do
     sign_in_as users(:two)
 

@@ -181,6 +181,10 @@ class NotesController < ApplicationController
     folder_id = note.folder_id
     notebook_id = note.notebook_id
     note.destroy!
+    # Switching to "Don't keep" (temporary-note.md §6): the tab toasts on its
+    # own, and only a 204 tells it the server note is really gone.
+    return head :no_content if note.temp? && params[:moved_to_tab].present?
+
     flash[:toast] = t("home.notes.flash.deleted")
     redirect_to organize_or(root_path(notebook_id: notebook_id, folder_id: folder_id)) # back to the parent folder after deleting
   end

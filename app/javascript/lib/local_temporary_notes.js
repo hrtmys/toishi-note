@@ -157,3 +157,13 @@ export function exportFilename(title) {
   const base = String(title ?? "").trim().replace(/[/\\:*?"<>|]/g, "_").replace(/\.\.+/g, "_")
   return `${Array.from(base).slice(0, 60).join("") || "untitled"}.md`
 }
+
+// §6's confirm: images can't live in sessionStorage, so a note with any says they go.
+export function switchConfirmKey(hasImages) {
+  return hasImages ? "temporary_notes.local.switch_confirm_images" : "temporary_notes.local.switch_confirm"
+}
+
+// Only a 204 means the server note is gone; a redirect may be the sign-in page.
+export function serverNoteDeleted(response) {
+  return response?.status === 204
+}

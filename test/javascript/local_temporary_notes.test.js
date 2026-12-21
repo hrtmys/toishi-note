@@ -2,7 +2,7 @@ import { describe, it } from "node:test"
 import assert from "node:assert/strict"
 import {
   LocalNoteStore, STORAGE_PREFIX, autoTitle, clearAllLocalNotes, exportFilename, isLocalNoteId, localNoteUrl,
-  newLocalNoteId, placement, rowsSignature, sidebarOrder, storageKey
+  newLocalNoteId, placement, rowsSignature, serverNoteDeleted, sidebarOrder, storageKey, switchConfirmKey
 } from "../../app/javascript/lib/local_temporary_notes.js"
 
 // A Storage stand-in; quotaAt makes setItem refuse values longer than that.
@@ -211,5 +211,33 @@ describe("exportFilename", () => {
     assert.equal(exportFilename(".."), "_.md")
     assert.equal(exportFilename("  "), "untitled.md")
     assert.equal(exportFilename("x".repeat(70)), `${"x".repeat(60)}.md`)
+  })
+})
+
+describe("switchConfirmKey", () => {
+  it("warns that images go when the note has any", () => {
+    assert.equal(switchConfirmKey(true), "temporary_notes.local.switch_confirm_images")
+  })
+
+  it("uses the plain confirm otherwise", () => {
+    assert.equal(switchConfirmKey(false), "temporary_notes.local.switch_confirm")
+    assert.equal(switchConfirmKey(undefined), "temporary_notes.local.switch_confirm")
+  })
+})
+
+describe("serverNoteDeleted", () => {
+  it("is true only for the switch's 204", () => {
+    assert.equal(serverNoteDeleted({ status: 204, type: "basic" }), true)
+  })
+
+  it("is false for an unfollowed redirect, such as an expired sign-in", () => {
+    assert.equal(serverNoteDeleted({ status: 0, type: "opaqueredirect" }), false)
+  })
+
+  it("is false for a followed redirect that landed on a page, and for errors", () => {
+    assert.equal(serverNoteDeleted({ status: 200, type: "basic", redirected: true }), false)
+    assert.equal(serverNoteDeleted({ status: 404, type: "basic" }), false)
+    assert.equal(serverNoteDeleted({ status: 422, type: "basic" }), false)
+    assert.equal(serverNoteDeleted(undefined), false)
   })
 })

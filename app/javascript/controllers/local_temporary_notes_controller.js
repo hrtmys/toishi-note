@@ -1,7 +1,8 @@
 import { Controller } from "@hotwired/stimulus"
 import { t } from "../lib/translations"
 import {
-  LocalNoteStore, autoTitle, exportFilename, isLocalNoteId, localNoteUrl, placement, rowsSignature
+  LocalNoteStore, autoTitle, exportFilename, isLocalNoteId, localNoteUrl, placement, rowsSignature,
+  serverNoteDeleted, switchConfirmKey
 } from "../lib/local_temporary_notes"
 import { settleNoteSaves } from "./autosave_controller"
 
@@ -205,17 +206,19 @@ export default class extends Controller {
   // §6 "Keep until… → Don't keep": the content lands in this tab before
   // the server note is deleted, so a failure on either side loses nothing.
   switchToLocal(event) {
-    if (!window.confirm(t("temporary_notes.local.switch_confirm"))) {
+    if (this.switching || !window.confirm(t(switchConfirmKey(event.detail.hasImages)))) {
       event.preventDefault()
       return
     }
-    this.moveServerNoteHere(event.detail)
+    // Held until the page leaves, or until a failure leaves the note where it was.
+    this.switching = true
+    this.moveServerNoteHere(event.detail).then((moved) => { this.switching = moved }, () => { this.switching = false })
   }
 
   async moveServerNoteHere({ folderId, noteUrl }) {
     if (!(await settleNoteSaves(noteUrl))) {
       toast(t("autosave.save_failed"))
-      return
+      return false
     }
 
     const content = document.querySelector("textarea[name='note[content]']")?.value ?? ""
@@ -224,27 +227,31 @@ export default class extends Controller {
     const created = this.store.create({ folderId, title: title.trim() === "" ? autoTitle(content, defaultLocalTitle()) : title, titleCustomized, content }, Date.now())
     if (!created.ok) {
       toast(t("temporary_notes.local.quota"))
-      return
+      return false
     }
 
     // The copy stays even then: if the delete did land, it's the only one left.
     if (!(await this.deleteServerNote(noteUrl))) {
       toast(t("temporary_notes.local.switch_failed"))
-      return
+      return false
     }
     visitWithToast(localNoteUrl(created.note, this.foldersValue), t("temporary_notes.local.switched"))
+    return true
   }
 
-  // The destroy action answers with a redirect; following it would repeat the DELETE.
+  // moved_to_tab gets a bare 204 instead of the usual redirect and toast;
+  // a redirect (an expired sign-in) isn't followed and counts as a failure.
   async deleteServerNote(noteUrl) {
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content
+    const url = new URL(noteUrl, window.location.href)
+    url.searchParams.set("moved_to_tab", "1")
     try {
-      const response = await fetch(noteUrl, {
+      const response = await fetch(url, {
         method: "DELETE",
         redirect: "manual",
         headers: { Accept: "text/html", ...(csrfToken ? { "X-CSRF-Token": csrfToken } : {}) }
       })
-      return response.ok || response.type === "opaqueredirect"
+      return serverNoteDeleted(response)
     } catch (_) {
       return false
     }

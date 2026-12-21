@@ -1,6 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 import { t } from "../lib/translations"
 import { settleNoteSaves } from "./autosave_controller"
+import { claimSubmit, releaseSubmit } from "../lib/submit_once"
 
 function toast(message) {
   window.dispatchEvent(new CustomEvent("toast:show", { detail: { message } }))
@@ -58,8 +59,14 @@ export default class extends Controller {
     }
 
     event.preventDefault()
+    // Held from the click on, so a second click while saves settle is dropped (submit-once).
+    if (!claimSubmit(form.dataset)) return
     const submitter = event.submitter
-    if (!(await settleNoteSaves(this.noteUrlValue))) {
+    if (submitter) submitter.disabled = true
+    const settled = await settleNoteSaves(this.noteUrlValue)
+    if (submitter) submitter.disabled = false
+    if (!settled) {
+      releaseSubmit(form.dataset)
       toast(t("autosave.save_failed"))
       return
     }

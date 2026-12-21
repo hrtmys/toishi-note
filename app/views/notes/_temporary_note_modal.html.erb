@@ -9,13 +9,14 @@
     data-temporary-note-modal-folder-id-value="<%= creating ? folder.id : note&.folder_id %>"
     data-temporary-note-modal-note-url-value="<%= note_path(note) if note %>"
     data-temporary-note-modal-local-value="<%= local %>"
+    data-temporary-note-modal-has-images-value="<%= note.present? && note.images.attached? %>"
     data-temporary-note-modal-expires-at-value="<%= note.expires_at.iso8601 if note && choice == Note::CUSTOM_EXPIRY %>"
-    data-action="shown.bs.modal->temporary-note-modal#shown">
+    data-action="shown.bs.modal->temporary-note-modal#shown hidden.bs.modal->temporary-note-modal#hidden">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
       <%= form_with url: note ? expiry_note_path(note) : notes_path, method: note ? :patch : :post,
-          data: { temporary_note_modal_target: "form", turbo_frame: "_top",
-                  action: "#{"submit->local-temporary-note#handOff " if local}submit->temporary-note-modal#submit keydown.enter->temporary-note-modal#enter" } do %>
+          data: { temporary_note_modal_target: "form", turbo_frame: "_top", controller: "submit-once",
+                  action: "#{NotesHelper::SUBMIT_ONCE_ACTIONS} submit->temporary-note-modal#submit #{"submit->local-temporary-note#handOff " if local}keydown.enter->temporary-note-modal#enter" } do %>
         <% if creating %>
           <%= hidden_field_tag :folder_id, folder.id, id: nil %>
         <% elsif local %>

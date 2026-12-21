@@ -108,6 +108,9 @@ application.register("temporary-note", TemporaryNoteController)
 import TemporaryNoteModalController from "./temporary_note_modal_controller"
 application.register("temporary-note-modal", TemporaryNoteModalController)
 
+import SubmitOnceController from "./submit_once_controller"
+application.register("submit-once", SubmitOnceController)
+
 import LocalTemporaryNotesController from "./local_temporary_notes_controller"
 application.register("local-temporary-notes", LocalTemporaryNotesController)
 

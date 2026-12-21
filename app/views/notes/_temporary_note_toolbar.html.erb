@@ -32,7 +32,7 @@
   <% if local %>
     <%# Creates the Markdown note from this tab's copy; the copy goes once the server has it. %>
     <%= form_with url: notes_path, method: :post, class: "d-inline",
-        data: { turbo_frame: "_top", action: "submit->local-temporary-note#handOff" } do %>
+        data: { turbo_frame: "_top", controller: "submit-once", action: "#{NotesHelper::SUBMIT_ONCE_ACTIONS} submit->local-temporary-note#handOff" } do %>
       <%= hidden_field_tag :note_type, "md", id: nil %>
       <%= render partial: "notes/local_note_fields" %>
       <button type="submit" class="btn btn-sm btn-outline-secondary text-nowrap" data-local-temporary-note-target="sends"
@@ -42,7 +42,7 @@
     <% end %>
   <% else %>
     <%= form_with url: save_as_markdown_note_path(note), method: :post, class: "d-inline",
-        data: { turbo_frame: "_top", action: "submit->temporary-note#settleThenSubmit" } do %>
+        data: { turbo_frame: "_top", controller: "submit-once", action: "#{NotesHelper::SUBMIT_ONCE_ACTIONS} submit->temporary-note#settleThenSubmit" } do %>
       <button type="submit" class="btn btn-sm btn-outline-secondary text-nowrap" data-temporary-note-target="action"
           title="<%= t("temporary_notes.toolbar.save_as_markdown") %>" aria-label="<%= t("temporary_notes.toolbar.save_as_markdown") %>">
         <i class="bi bi-filetype-md"></i><span class="d-none d-md-inline ms-1"><%= t("temporary_notes.toolbar.save_as_markdown") %></span>
