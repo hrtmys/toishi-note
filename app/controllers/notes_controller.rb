@@ -1,9 +1,13 @@
 class NotesController < ApplicationController
+  before_action :set_live_note, only: [ :update, :expiry, :send_to_scrap, :save_as_markdown ]
+
   def create
     note_type = params.permit(:note_type)[:note_type].presence || "md"
     return head :unprocessable_entity unless Note.note_types.key?(note_type)
 
+    expiry = expiry_params[:expiry].presence || Note::DEFAULT_EXPIRY if note_type == "temp"
     note = nil
+    folder = nil
     ActiveRecord::Base.transaction do
       # Lock the folder row before reading its notebook_id, so a concurrent
       # Folder#move_to! either fully completes before this read or fully
@@ -14,14 +18,18 @@ class NotesController < ApplicationController
       # itself.)
       folder = Current.user.folders.lock.find(params[:folder_id])
 
-      note = Note.create_in_folder!(folder: folder, notebook: folder.notebook, note_type: note_type, content: "")
+      note = Note.create_in_folder!(folder: folder, notebook: folder.notebook, note_type: note_type, content: "",
+        expiry: expiry, expires_at: expiry_params[:expires_at])
     end
     flash[:toast] = t("home.notes.flash.created")
     redirect_to root_path(notebook_id: note.notebook_id, folder_id: note.folder_id, note_id: note.id)
+  rescue ActiveRecord::RecordInvalid
+    # Only a temporary note's time limit can fail here (a custom time already past).
+    flash[:toast] = t("temporary_notes.flash.invalid_expiry")
+    redirect_to root_path(notebook_id: folder.notebook_id, folder_id: folder.id)
   end
 
   def update
-    @note = Current.user.notes.find(params[:id])
     old_title = @note.title # keep the pre-update title so we can detect an auto-set change below
 
     # An explicit title marks the note as no longer eligible for
@@ -62,6 +70,12 @@ class NotesController < ApplicationController
             end
           end
 
+          # A duration slides on each content edit, so every "vanishes in" label moves with it.
+          if @note.temp? && @note.saved_change_to_expires_at?
+            streams << turbo_stream.update_all(".note-#{@note.id}-remaining", helpers.temporary_note_remaining(@note))
+            streams << turbo_stream.update_all(".note-#{@note.id}-vanishes", helpers.temporary_note_remaining(@note, length: :long))
+          end
+
           if streams.any?
             render turbo_stream: streams.join
           else
@@ -96,6 +110,43 @@ class NotesController < ApplicationController
     head :conflict
   end
 
+  # The time-limit modal's Save for an existing temporary note.
+  def expiry
+    return head :unprocessable_entity unless @note.temp?
+
+    @note.assign_expiry(expiry_params[:expiry], expiry_params[:expires_at])
+    flash[:toast] = @note.save ? t("temporary_notes.flash.expiry_updated") : t("temporary_notes.flash.invalid_expiry")
+    redirect_to note_home_path(@note)
+  end
+
+  # Appends the temporary note's content as one item to a Scrap note the
+  # user picked, then removes the temporary note. On failure nothing is removed.
+  def send_to_scrap
+    return head :unprocessable_entity unless @note.temp?
+
+    scrap_note = Current.user.notes.scrap.find_by(id: params[:scrap_note_id])
+    if scrap_note.nil? || @note.content.blank?
+      flash[:toast] = t(scrap_note.nil? ? "temporary_notes.flash.send_failed" : "temporary_notes.flash.nothing_to_send")
+      return redirect_to note_home_path(@note)
+    end
+
+    Note.transaction do
+      scrap_note.scrap_items.create!(content: @note.content)
+      @note.destroy!
+    end
+    flash[:toast] = t("temporary_notes.flash.sent_to_scrap", title: scrap_note.title)
+    flash[:toast_link] = { "url" => note_home_path(scrap_note), "label" => t("temporary_notes.flash.open_scrap") }
+    redirect_to root_path(notebook_id: @note.notebook_id, folder_id: @note.folder_id)
+  end
+
+  def save_as_markdown
+    return head :unprocessable_entity unless @note.temp?
+
+    @note.save_as_markdown!
+    flash[:toast] = t("temporary_notes.flash.saved_as_markdown")
+    redirect_to note_home_path(@note)
+  end
+
   def destroy
     note = Current.user.notes.find(params[:id])
     folder_id = note.folder_id
@@ -123,6 +174,27 @@ class NotesController < ApplicationController
   end
 
   private
+
+  # An expired temporary note is gone for every read and write. Telling it
+  # apart from a missing id lets a tab left open say "expired" (410).
+  def set_live_note
+    @note = Current.user.notes.find_by(id: params[:id])
+    return if @note
+    raise ActiveRecord::RecordNotFound unless Current.user.expired_note?(params[:id])
+
+    return head :gone unless request.format.symbol == :html
+
+    flash[:toast] = t("temporary_notes.flash.expired")
+    redirect_to root_path
+  end
+
+  def note_home_path(note)
+    root_path(notebook_id: note.notebook_id, folder_id: note.folder_id, note_id: note.id)
+  end
+
+  def expiry_params
+    params.permit(:expiry, :expires_at)
+  end
 
   def note_params
     params.require(:note).permit(:title, :content, :is_pinned, :ai_excluded, :lock_version)

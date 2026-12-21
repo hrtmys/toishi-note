@@ -9,7 +9,7 @@
       notebooks: @notebooks, current_notebook: @current_notebook,
       folders: @folders, current_folder: @current_folder,
       notes: @notes, current_note: @current_note,
-      pinned_notes: @pinned_notes
+      pinned_notes: @pinned_notes, temporary_notes: @temporary_notes
     } %>
 
     <!-- Right column: the note body. -->
@@ -38,9 +38,10 @@
               data-note-lock-version mirrors the note's save queue version, which both fields
               share — see lib/save_queue.js. %>
           <div class="p-4 d-flex flex-column h-100"
-              data-controller="note-conflict<%= ' editor' if @current_note.note_type == 'md' %>"
+              data-controller="note-conflict<%= ' editor' if @current_note.md? || @current_note.temp? %><%= ' temporary-note' if @current_note.temp? %>"
               data-note-lock-version="<%= @current_note.lock_version %>"
               data-note-url="<%= note_path(@current_note) %>"
+              <% if @current_note.temp? %>data-temporary-note-note-url-value="<%= note_path(@current_note) %>"<% end %>
               data-note-conflict-reload-confirm-value="<%= t("notes.conflict.reload_confirm") %>">
 
             <div data-note-conflict-target="banner" class="alert alert-warning d-none d-flex justify-content-between align-items-center mb-2 py-2 flex-shrink-0" role="alert">
@@ -50,6 +51,12 @@
                 <button type="button" class="btn btn-sm btn-primary" data-note-conflict-target="keepMineButton" data-action="click->note-conflict#keepMine"><%= t("notes.conflict.keep_mine") %></button>
               </div>
             </div>
+
+            <% if @current_note.temp? %>
+              <div data-temporary-note-target="expiredBanner" class="alert alert-secondary d-none mb-2 py-2 flex-shrink-0" role="alert">
+                <i class="bi bi-clock-history me-2"></i><%= t("temporary_notes.expired_banner") %>
+              </div>
+            <% end %>
 
             <div id="note_editor_header" class="hover-container d-flex justify-content-between align-items-center border-bottom mb-3 pb-2 flex-shrink-0">
               <%= render partial: "notes/title_input", locals: { note: @current_note } %>
@@ -93,7 +100,7 @@
               <% elsif @current_note.note_type == 'scrap' %>
                 <%= render partial: "notes/scrap_editor", locals: { note: @current_note } %>
               <% else %>
-                <%= render partial: "notes/md_editor", locals: { note: @current_note, user: Current.user } %>
+                <%= render partial: "notes/md_editor", locals: { note: @current_note, user: Current.user, scrap_targets: @scrap_targets } %>
               <% end %>
             </div>
 
@@ -115,5 +122,8 @@
   </div>
 
   <%= render partial: "settings/modal", locals: { user: Current.user } %>
+  <% if @current_folder %>
+    <%= render partial: "notes/temporary_note_modal", locals: { modal_id: "temporaryNoteModal", folder: @current_folder, note: nil } %>
+  <% end %>
   <%= render partial: "home/palette", locals: { notes: @palette_notes } %>
 </div>

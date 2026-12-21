@@ -124,6 +124,8 @@ en:
         deleted: "Notebook deleted."
     pinned:
       heading: "Pinned"
+    temporary:
+      heading: "Temporary notes"
     folders:
       heading: "FOLDERS"
       new: "New folder"
@@ -143,6 +145,7 @@ en:
       new_md: "New Markdown note"
       new_todo: "New TODO"
       new_scrap: "New Scrap"
+      new_temp: "New temporary note"
       empty: "No notes yet. Use a button above to create one."
       no_folder_selected: "Select or create a folder first."
     sort:
@@ -253,6 +256,7 @@ en:
       md: "Untitled Note"
       todo: "Untitled TODO"
       scrap: "Untitled Scrap"
+      temp: "Untitled temporary note"
     conflict:
       message: "This note changed on another device."
       reload: "Reload"
@@ -264,6 +268,62 @@ en:
   # between the md editor's Compare tab and the standalone tool under
   # Settings (see app/views/shared/_compare_panel.html.erb), so these keys
   # live at the top level rather than under either.
+  # docs/product/temporary-note.md. Never call these "secure" or "private" (§3).
+  temporary_notes:
+    modes:
+      server: "Keep until…"
+      local: "Don't keep (this tab only)"
+    expiry:
+      1d: "1 day"
+      1w: "1 week"
+      1m: "1 month"
+      custom: "Custom date and time"
+    modal:
+      new_title: "New temporary note"
+      edit_title: "Temporary note"
+      mode: "Mode"
+      local_hint: "Kept only in this tab. Not saved to the server. It survives a reload, and duplicating the tab or restoring a closed one can bring it back."
+      time_limit: "Time limit"
+      custom_invalid: "Choose a date and time in the future."
+      backup_note: "A duration counts from the last edit. Until the weekly cleanup deletes it (up to 7 days after it expires), the note can be in server backups."
+      create: "Create"
+      save: "Save"
+      cancel: "Cancel"
+    remaining:
+      short:
+        days: "%{count}d"
+        hours: "%{count}h"
+        minutes: "%{count}m"
+      long:
+        days:
+          one: "Vanishes in %{count} day"
+          other: "Vanishes in %{count} days"
+        hours:
+          one: "Vanishes in %{count} hour"
+          other: "Vanishes in %{count} hours"
+        minutes:
+          one: "Vanishes in %{count} minute"
+          other: "Vanishes in %{count} minutes"
+    toolbar:
+      change_limit: "Change the time limit"
+      copy: "Copy"
+      send_to_scrap: "Send to Scrap"
+      save_as_markdown: "Save as Markdown note"
+    send_to_scrap:
+      title: "Send to Scrap"
+      description: "Adds this note's content as one item to the Scrap note you pick, then removes this temporary note."
+      empty: "No Scrap notes yet. Create one first, then send this note to it."
+      submit: "Send"
+    expired_banner: "This temporary note has expired and is no longer saved. Copy anything you still need."
+    flash:
+      expired: "That temporary note has expired."
+      invalid_expiry: "Choose a time limit in the future."
+      expiry_updated: "Time limit updated."
+      send_failed: "Couldn't send it — pick a Scrap note."
+      nothing_to_send: "This note is empty — nothing to send."
+      sent_to_scrap: "Sent to “%{title}”."
+      open_scrap: "Open"
+      saved_as_markdown: "Saved as a Markdown note."
   compare:
     modal_title: "Compare"
     before_label: "Before"
@@ -346,6 +406,9 @@ en:
       too_many: "Too many tasks: %{count} (the limit is %{max}). Split them into smaller batches."
       skipped_invalid_task: "Skipped — not a valid task: %{raw}"
       markdown_delete_unsupported: "Removal markers aren't supported here — skipped: %{raw}"
+    temporary_notes:
+      expired: "This temporary note has expired — your last changes weren't saved."
+      expires_at: "Vanishes at %{time} — click to change"
     forms:
       adding: "Adding…"
       add_failed: "Couldn't add that — check your connection."

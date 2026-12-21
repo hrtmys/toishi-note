@@ -225,6 +225,9 @@ export class SaveQueue {
           this.raise(version)
         }
         this.changed()
+      } else if (status === 410) {
+        // An expired temporary note; the caller stops editing it.
+        outcome = "expired"
       } else {
         outcome = "failed"
       }

@@ -101,3 +101,9 @@ application.register("ai-excluded-toggle", AiExcludedToggleController)
 
 import StreamSubmitController from "./stream_submit_controller"
 application.register("stream-submit", StreamSubmitController)
+
+import TemporaryNoteController from "./temporary_note_controller"
+application.register("temporary-note", TemporaryNoteController)
+
+import TemporaryNoteModalController from "./temporary_note_modal_controller"
+application.register("temporary-note-modal", TemporaryNoteModalController)

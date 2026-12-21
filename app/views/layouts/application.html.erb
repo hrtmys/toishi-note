@@ -65,7 +65,8 @@
         the toast controller's own connect() (which wires up its
         toast:show listener) needs to have already run. %>
     <% if flash[:toast].present? %>
-      <div data-controller="flash-toast" data-flash-toast-message-value="<%= flash[:toast] %>"></div>
+      <div data-controller="flash-toast" data-flash-toast-message-value="<%= flash[:toast] %>"
+          <% if flash[:toast_link].is_a?(Hash) %>data-flash-toast-link-url-value="<%= flash[:toast_link]["url"] %>" data-flash-toast-link-label-value="<%= flash[:toast_link]["label"] %>"<% end %>></div>
     <% end %>
   </body>
 </html>

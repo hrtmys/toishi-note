@@ -1,7 +1,8 @@
-// A 409 means another device saved first; any other non-2xx is a failure
-// the user must hear about, never a silent success.
+// A 409 means another device saved first, a 410 that a temporary note
+// expired; any other non-2xx is a failure the user must hear about.
 export function saveOutcome(status) {
   if (status === 409) return "conflict"
+  if (status === 410) return "expired"
   if (status >= 200 && status <= 299) return "saved"
   return "failed"
 }

@@ -23,6 +23,16 @@ export function adoptNoteVersion(noteUrl, version) {
   writeWrapperVersion(queue)
 }
 
+// Lets a form that acts on the note server-side (convert, send, change its
+// time limit) wait for typed text to land first. False if it couldn't.
+export async function settleNoteSaves(noteUrl) {
+  const queue = findNoteQueue(noteUrl)
+  if (!queue) return true
+  queue.flush()
+  await queue.waitForPending(VISIT_PAUSE_CAP_MS)
+  return !queue.held && !queue.hasUnsaved
+}
+
 export function writeWrapperVersion(queue) {
   if (queue.wrapperConnected) queue.wrapper.dataset.noteLockVersion = queue.version
 }
@@ -257,8 +267,18 @@ export default class extends Controller {
 
     if (outcome === "saved" && this.isTitle) this.lastServerValue = value
     if (outcome === "conflict") this.routeConflict()
+    else if (outcome === "expired") this.expired()
     else if (outcome === "failed") toast(t("autosave.save_failed"))
     this.element.dispatchEvent(new CustomEvent("autosave:settled", { bubbles: true, detail: { ok: outcome === "saved" } }))
+  }
+
+  // A temporary note's time ran out while this tab was open: the server
+  // refuses the save (410), so stop retrying and let the editor say so.
+  expired() {
+    this.queue.discard()
+    toast(t("temporary_notes.expired"))
+    const target = this.element.isConnected ? this.element : this.queue.wrapper
+    target?.dispatchEvent(new CustomEvent("note:expired", { bubbles: true }))
   }
 
   routeConflict() {

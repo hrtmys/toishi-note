@@ -100,6 +100,8 @@ ja:
         deleted: "ノートブックを削除しました。"
     pinned:
       heading: "ピン留め"
+    temporary:
+      heading: "一時ノート"
     folders:
       heading: "FOLDERS"
       new: "新規フォルダ"
@@ -119,6 +121,7 @@ ja:
       new_md: "新規Markdownノート"
       new_todo: "新規TODO"
       new_scrap: "新規Scrap"
+      new_temp: "新規一時ノート"
       empty: "まだノートがありません。上のボタンから作成してください。"
       no_folder_selected: "まずフォルダを選択するか作成してください。"
     # The buttons themselves stay U/C/A-Z regardless of locale — compact,
@@ -233,6 +236,7 @@ ja:
       md: "無題のノート"
       todo: "無題のTODO"
       scrap: "無題のスクラップ"
+      temp: "無題の一時ノート"
     conflict:
       message: "このノートは別のデバイスで更新されました。"
       reload: "再読み込み"
@@ -240,6 +244,55 @@ ja:
       keep_mine: "この内容を保持"
     editor:
       tab_hint: "Tab でインデントします。エディタの外へ移るには Esc を押してから Tab を押してください。"
+  temporary_notes:
+    modes:
+      server: "時間で残す"
+      local: "残さない（このタブのみ）"
+    expiry:
+      1d: "1日"
+      1w: "1週間"
+      1m: "1か月"
+      custom: "日時を指定"
+    modal:
+      new_title: "新しい一時ノート"
+      edit_title: "一時ノート"
+      mode: "モード"
+      local_hint: "このタブだけに保存され、サーバーには保存されません。再読み込みしても残ります。タブを複製したり閉じたタブを復元したりすると、戻ることがあります。"
+      time_limit: "期限"
+      custom_invalid: "これより後の日時を選んでください。"
+      backup_note: "期間は最後の編集から数えます。期限後、週1回の削除で消えるまで（最長7日）は、サーバーのバックアップに含まれることがあります。"
+      create: "作成"
+      save: "保存"
+      cancel: "キャンセル"
+    remaining:
+      short:
+        days: "%{count}日"
+        hours: "%{count}時間"
+        minutes: "%{count}分"
+      long:
+        days: "あと%{count}日で消えます"
+        hours: "あと%{count}時間で消えます"
+        minutes: "あと%{count}分で消えます"
+    toolbar:
+      change_limit: "期限を変更"
+      copy: "コピー"
+      send_to_scrap: "Scrapに送る"
+      save_as_markdown: "Markdownノートとして保存"
+    send_to_scrap:
+      title: "Scrapに送る"
+      description: "選んだScrapノートに、このノートの内容を1件として追加し、この一時ノートを削除します。"
+      empty: "Scrapノートがまだありません。先に作成してから送ってください。"
+      submit: "送る"
+    expired_banner: "この一時ノートは期限が切れたため、保存されなくなりました。必要な内容はコピーしてください。"
+    flash:
+      expired: "その一時ノートは期限が切れました。"
+      invalid_expiry: "期限にはこれより後の日時を選んでください。"
+      expiry_updated: "期限を変更しました。"
+      send_failed: "送れませんでした — Scrapノートを選んでください。"
+      nothing_to_send: "このノートは空なので、送る内容がありません。"
+      sent_to_scrap: "「%{title}」に送りました。"
+      open_scrap: "開く"
+      saved_as_markdown: "Markdownノートとして保存しました。"
   compare:
     modal_title: "比較"
     before_label: "変更前"
@@ -318,6 +371,9 @@ ja:
       too_many: "タスクが多すぎます：%{count} 件（上限 %{max} 件）。分けて追加してください。"
       skipped_invalid_task: "スキップ — 有効なタスクではありません: %{raw}"
       markdown_delete_unsupported: "削除マーカーはここでは使用できません — スキップしました: %{raw}"
+    temporary_notes:
+      expired: "この一時ノートは期限が切れました — 直前の変更は保存されていません。"
+      expires_at: "%{time} に消えます — クリックで変更"
     forms:
       adding: "追加中…"
       add_failed: "追加できませんでした — 通信状況を確認してください。"

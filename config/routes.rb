@@ -49,6 +49,9 @@ Rails.application.routes.draw do
     member do
       get :export
       patch :move
+      patch :expiry
+      post :send_to_scrap
+      post :save_as_markdown
     end
 
     resources :todo_items, only: [ :create, :update, :destroy ] do

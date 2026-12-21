@@ -52,6 +52,9 @@ class HomeController < ApplicationController
     @palette_notes = Current.user.notes.recently_viewed
 
     @pinned_notes = Current.user.notes.pinned
+    @temporary_notes = Current.user.notes.temporary_by_expiry
+    # Send to Scrap's picker, only needed while a temporary note is open.
+    @scrap_targets = @current_note&.temp? ? Current.user.notes.scrap_targets : []
 
     # A normal page load pays nothing for this — only the Todos mode
     # loads either query, and only the one its active view needs.

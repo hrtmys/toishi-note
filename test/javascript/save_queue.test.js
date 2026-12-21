@@ -35,6 +35,19 @@ describe("SaveQueue", () => {
     assert.equal(queue.version, 7)
   })
 
+  it("settles a 410 as expired without holding the queue, so later saves still go out", async () => {
+    const { calls, send } = controlledSend()
+    const queue = new SaveQueue({ version: 3, send })
+
+    const first = queue.request("content", "late")
+    await tick()
+    calls[0].resolve({ status: 410, version: null })
+    assert.equal(await first, "expired")
+    assert.equal(queue.held, false)
+    assert.equal(queue.version, 3)
+    assert.equal(queue.hasUnsaved, false)
+  })
+
   it("coalesces waiting saves of one field into the latest value, and settles every request", async () => {
     const { calls, send } = controlledSend()
     const queue = new SaveQueue({ version: 1, send })

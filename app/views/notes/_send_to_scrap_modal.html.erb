@@ -1,0 +1,40 @@
+<%# Send to Scrap's picker: every live Scrap note, most recently viewed first,
+    the first one preselected (docs/product/temporary-note.md §5). %>
+<div class="modal fade" id="sendToScrapModal" tabindex="-1" aria-labelledby="sendToScrapModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <%= form_with url: send_to_scrap_note_path(note), method: :post,
+          data: { turbo_frame: "_top", action: "submit->temporary-note#settleThenSubmit" } do %>
+        <div class="modal-header">
+          <h5 class="modal-title" id="sendToScrapModalLabel"><%= t("temporary_notes.send_to_scrap.title") %></h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<%= t("home.common.close") %>"></button>
+        </div>
+
+        <div class="modal-body">
+          <% if scrap_targets.empty? %>
+            <p class="text-muted small mb-0"><%= t("temporary_notes.send_to_scrap.empty") %></p>
+          <% else %>
+            <p class="text-muted small"><%= t("temporary_notes.send_to_scrap.description") %></p>
+            <div class="list-group overflow-y-auto custom-scrollbar-light" style="max-height: 50vh;" role="radiogroup" aria-labelledby="sendToScrapModalLabel">
+              <% scrap_targets.each_with_index do |scrap_note, index| %>
+                <label class="list-group-item list-group-item-action d-flex align-items-center gap-2">
+                  <input class="form-check-input flex-shrink-0 mt-0" type="radio" name="scrap_note_id" value="<%= scrap_note.id %>" <%= "checked" if index.zero? %>>
+                  <i class="bi <%= note_icon_class(scrap_note) %> opacity-75"></i>
+                  <span class="text-truncate">
+                    <span class="d-block fw-medium text-truncate"><%= scrap_note.title %></span>
+                    <span class="d-block small text-muted text-truncate"><%= scrap_note.notebook.name %> › <%= scrap_note.folder.name %></span>
+                  </span>
+                </label>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal"><%= t("temporary_notes.modal.cancel") %></button>
+          <button type="submit" class="btn btn-primary" <%= "disabled" if scrap_targets.empty? %>><%= t("temporary_notes.send_to_scrap.submit") %></button>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

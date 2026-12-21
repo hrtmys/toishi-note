@@ -1,5 +1,8 @@
 <div data-controller="editor" class="h-100 d-flex flex-column">
-  <div class="d-flex justify-content-end mb-2 flex-shrink-0">
+  <div class="d-flex flex-wrap <%= note.temp? ? "justify-content-between" : "justify-content-end" %> align-items-center gap-2 mb-2 flex-shrink-0">
+    <% if note.temp? %>
+      <%= render partial: "notes/temporary_note_toolbar", locals: { note: note } %>
+    <% end %>
     <div class="btn-group shadow-sm" role="group">
       <button type="button" class="btn btn-sm btn-outline-secondary" data-action="click->editor#showEdit" data-editor-target="editBtn" title="<%= t("editor.modes.edit_only") %>">
         <i class="bi bi-pencil"></i>
@@ -102,6 +105,11 @@
       </button>
     </div>
   </div>
+
+  <% if note.temp? %>
+    <%= render partial: "notes/temporary_note_modal", locals: { modal_id: "temporaryNoteSettingsModal", folder: nil, note: note } %>
+    <%= render partial: "notes/send_to_scrap_modal", locals: { note: note, scrap_targets: scrap_targets } %>
+  <% end %>
 
   <%# The Compare modal — opened from the FAB's "Set as Before"/"Set as After"
       (compare_launcher_controller.js), which preload one side with the open
