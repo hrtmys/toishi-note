@@ -31,7 +31,7 @@
                   style: "color: #e0e0e0;",
                   title: "#{note.notebook.name} / #{note.folder.name}",
                   data: { turbo_frame: "_top", action: "click->offcanvas#close" } do %>
-                <i class="bi <%= note_icon_class(note) %> me-2 opacity-75"></i><%= note.title %>
+                <i class="bi <%= note_icon_class(note) %> me-2 opacity-75"></i><span class="note-<%= note.id %>-title"><%= note.title %></span>
               <% end %>
             </li>
           <% end %>
@@ -56,7 +56,7 @@
                   style: "color: #e0e0e0;",
                   title: "#{note.notebook.name} / #{note.folder.name}",
                   data: { turbo_frame: "_top", action: "click->offcanvas#close" } do %>
-                <i class="bi <%= note_icon_class(note) %> me-2 opacity-75"></i><%= note.title %>
+                <i class="bi <%= note_icon_class(note) %> me-2 opacity-75"></i><span class="note-<%= note.id %>-title"><%= note.title %></span>
               <% end %>
               <small class="note-<%= note.id %>-remaining flex-shrink-0 ms-1 opacity-75" style="color: #e0e0e0;"><%= temporary_note_remaining(note) %></small>
             </li>

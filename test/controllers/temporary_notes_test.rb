@@ -291,6 +291,19 @@ class TemporaryNotesTest < ActionDispatch::IntegrationTest
     assert_match %(targets=".note-#{@note.id}-vanishes"), response.body
   end
 
+  test "an auto-title change also renames the note in the sidebar's temporary-notes section" do
+    @note.update!(title_customized: false)
+    home
+    assert_select "#temporary-notes-list .note-#{@note.id}-title", text: "Live body"
+
+    patch note_url(@note), params: { note: { content: "<b>Dear teacher</b>\nbody" } }, as: :turbo_stream
+
+    assert_response :success
+    stream = Nokogiri::HTML5.fragment(response.body).at_css(%(turbo-stream[action="update"][targets=".note-#{@note.id}-title"] template))
+    assert stream, "expected a stream for the sidebar title labels"
+    assert_includes stream.inner_html, "&lt;b&gt;Dear teacher&lt;/b&gt;"
+  end
+
   test "Save in the modal changes the time limit" do
     patch expiry_note_url(@note), params: { mode: "server", expiry: "custom", expires_at: "2030-01-01T00:00:00Z" }
 
