@@ -2,7 +2,7 @@
 title: Product Roadmap (v0.1 → v2.0)
 description: What ships when, from the public beta through v2.0, and why each requested feature was accepted, rescoped, or dropped
 status: living
-updated: 2026-12-17
+updated: 2026-12-21
 ---
 
 # Roadmap — v0.1 to v2.0
@@ -164,9 +164,7 @@ Upgrade to SQLite **FTS5** only when a real corpus is actually slow, and when yo
 
 Do not fix the restore timing. Delete the guessing: **scroll the currently-active row into view** (`scrollIntoView({ block: "nearest" })`) on connect. The correct scroll position is always "where the thing you selected is," it needs no storage, and it cannot go stale. Keep `scroll_controller` only if some list genuinely has no active row.
 
-**#13 — the vanishing scratch pad.** Content lives in `sessionStorage` and nowhere else: never POSTed, never in the database, never in a backup, gone when the tab closes. That makes it the rare feature that adds real value while *shrinking* the attack surface, which fits design principle 2. A single local pad — no auto-save, no auto-send, no expiry mode on the pad itself. Add "Send to Scrap" and "Copy" so anything worth keeping can graduate by explicit user action only. Reuse the existing `lib/markdown_renderer.js` pipeline for preview; no new rendering library. Place it as a global section at the bottom of the sidebar (global state needs a global home; the files pane must not be taxed). Label it honestly in the UI — it is a *durability* guarantee, not a *security* one; browser memory and extensions can still see it, and the copy should say so.
-
-Offline behavior (same feature): when offline is detected (`navigator.onLine` + `online`/`offline` events), show that the app is offline and only cached notes are viewable; editing/saving is disabled with notice, but the vanishing pad keeps working locally (it needs no network by construction). Each offline save records its time; on reconnect, if sessionStorage content remains, offer once: "content saved offline at HH:MM exists — send it to the server?" with Send / Keep local / Discard. (Archive-with-expiry is a separate feature on normal notes — see §7 — not a pad mode.)
+**#13 — the vanishing scratch pad → temporary notes.** *Settled 2026-12-21 in [temporary-note.md](temporary-note.md), which replaces the earlier design here.* It is now a fourth note type next to Markdown, Scrap, and TODO, with two modes: **don't keep** (the default: the body lives only in the tab's `sessionStorage` and never reaches the server, as originally planned) and **keep until a set time** (an ordinary server note, deleted at its expiry, sharing `expires_at` and the time picker with v0.5's archive). Content leaves only by explicit action: Copy, Send to Scrap (with a Scrap-note picker), or Save as Markdown note. The reconnect prompt planned for offline is dropped: a browser-only note keeps working offline and never offers to upload itself. Offline detection itself stays in v0.4.
 
 **#14 — the local version.** Three separate answers, because "local" is being asked to mean three things:
 
@@ -373,8 +371,8 @@ Also in the v0.2.2 cut: the `/up` health check (#159), Ruby 4.0.10, Node.js 24.2
 ### v0.4.0 — Comfort
 
 - Trash and undo: soft-delete for notebooks, folders, and notes, configurable retention defaulting to 30 days, introducing `notes.status` (§7). *L, design.*
-- Vanishing scratch pad (sessionStorage-only single pad). *S, delegable.*
-- Offline detection with the reconnect prompt (§5 #13). *M, design.*
+- Temporary notes: a fourth note type, browser-only by default or kept on the server until a set time ([temporary-note.md](temporary-note.md)). Ships `expires_at` and the time picker that v0.5's archive reuses. *L, design.*
+- Offline detection: a banner, and saving disabled for server notes (§5 #13; the reconnect prompt is dropped). *S, delegable.*
 - Copy preview as PNG via lazy-loaded `modern-screenshot` (§5 #6). *M, delegable* with a plan — the verification list in §5 #6 is the brief.
 - **Save as Word (.docx), and "Copy for Word" becomes "Copy for email".** *M, delegable* with a plan. Decided 2026-09-28:
   - HTML pasted into Word always lands as 標準 (Normal), whatever the clipboard carries. That's a Word limitation, confirmed across six clipboard variants, so no paste can give real headings. MathML in pasted HTML does become Word equations.
