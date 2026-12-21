@@ -15,17 +15,19 @@ module NotesHelper
     NOTE_TYPE_ICONS.fetch(note.note_type, DEFAULT_NOTE_ICON)
   end
 
-  # How long a timed temporary note has left: "6d" in lists (length:
-  # :short), "Vanishes in 6 days" in the editor (length: :long). Rounded
-  # to the nearest unit, so a fresh one-week note reads 7 days, not 6.
+  # Rounds down, so a note never looks safer than it is; the grace keeps a
+  # fresh one-week note reading 7 days, not 6.
+  REMAINING_GRACE = 5.minutes
+
+  # How long a timed temporary note has left: "6d" in lists, "Vanishes in 6 days" (length: :long) in the editor.
+
   def temporary_note_remaining(note, length: :short)
     seconds = [ note.expires_at - Time.current, 0 ].max
-    minutes = [ (seconds / 1.minute).ceil, 1 ].max
-    hours = (seconds / 1.hour).round
+    padded = seconds + REMAINING_GRACE
     unit, count =
-      if hours >= 24 then [ "days", (seconds / 1.day).round ]
-      elsif minutes >= 60 then [ "hours", hours ]
-      else [ "minutes", minutes ]
+      if padded >= 1.day then [ "days", (padded / 1.day).floor ]
+      elsif padded >= 1.hour then [ "hours", (padded / 1.hour).floor ]
+      else [ "minutes", [ (seconds / 1.minute).ceil, 1 ].max ]
       end
     t("temporary_notes.remaining.#{length}.#{unit}", count: count)
   end
