@@ -42,11 +42,12 @@
         <%= turbo_frame_tag "main_editor", class: "h-100 d-flex flex-column overflow-hidden" do %>
           <% if @current_note %>
           <%# note-conflict is unconditional (title editing, and its autosave, happens for every
-              note type) — editor only joins it for md notes, which also autosave content.
+              note type). The editor controller lives on notes/_md_editor's own wrapper only:
+              a second one here found no targets of its own and failed to connect.
               data-note-lock-version mirrors the note's save queue version, which both fields
               share — see lib/save_queue.js. %>
           <div class="p-4 d-flex flex-column h-100"
-              data-controller="note-conflict<%= ' editor' if @current_note.md? || @current_note.temp? %><%= ' temporary-note' if @current_note.temp? %>"
+              data-controller="note-conflict<%= ' temporary-note' if @current_note.temp? %>"
               data-note-lock-version="<%= @current_note.lock_version %>"
               data-note-url="<%= note_path(@current_note) %>"
               <% if @current_note.temp? %>data-temporary-note-note-url-value="<%= note_path(@current_note) %>"<% end %>

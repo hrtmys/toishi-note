@@ -93,7 +93,7 @@ class TemporaryNotesTest < ActionDispatch::IntegrationTest
   test "a live temporary note opens in the Markdown editor with its time limit and ways out" do
     home(note: @note)
 
-    assert_select "[data-controller~='temporary-note'][data-controller~='editor']"
+    assert_select "[data-controller~='temporary-note'] [data-controller~='editor']"
     assert_select "textarea[name='note[content]']", text: "Live body"
     assert_select "button[data-bs-target='#temporaryNoteSettingsModal'] .note-#{@note.id}-vanishes", text: "Vanishes in 7 days"
     assert_select "button[data-action='click->temporary-note#copy']"
