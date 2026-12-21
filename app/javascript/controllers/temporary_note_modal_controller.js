@@ -20,9 +20,38 @@ export default class extends Controller {
     this.sync()
   }
 
+  disconnect() {
+    this.stopCatchingEarlyEnter()
+  }
+
+  // Focus is still outside the modal while it fades in, so an Enter pressed
+  // that early is held here and submitted once the modal is shown. A repeat
+  // is the Enter that opened it, still held down, so it submits nothing.
+  show() {
+    this.earlyEnter = false
+    this.stopCatchingEarlyEnter()
+    this.catchEarlyEnter = (event) => {
+      if (event.key !== "Enter" || event.isComposing) return
+      event.preventDefault()
+      if (!event.repeat) this.earlyEnter = true
+    }
+    document.addEventListener("keydown", this.catchEarlyEnter, true)
+  }
+
   // Focus on Create/Save, so Enter with nothing changed takes the default.
   shown() {
+    this.stopCatchingEarlyEnter()
     this.submitTarget.focus()
+    if (this.earlyEnter) {
+      this.earlyEnter = false
+      this.formTarget.requestSubmit(this.submitTarget)
+    }
+  }
+
+  stopCatchingEarlyEnter() {
+    if (!this.catchEarlyEnter) return
+    document.removeEventListener("keydown", this.catchEarlyEnter, true)
+    this.catchEarlyEnter = null
   }
 
   modeChanged() {
@@ -106,6 +135,7 @@ export default class extends Controller {
   }
 
   hidden() {
+    this.stopCatchingEarlyEnter()
     if (!this.handedOffLocal) return
     this.handedOffLocal = false
     releaseSubmit(this.formTarget.dataset)

@@ -93,7 +93,7 @@ class TemporaryNotesTest < ActionDispatch::IntegrationTest
   test "a live temporary note opens in the Markdown editor with its time limit and ways out" do
     home(note: @note)
 
-    assert_select "[data-controller~='temporary-note'][data-controller~='editor']"
+    assert_select "[data-controller~='temporary-note'] [data-controller~='editor']"
     assert_select "textarea[name='note[content]']", text: "Live body"
     assert_select "button[data-bs-target='#temporaryNoteSettingsModal'] .note-#{@note.id}-vanishes", text: "Vanishes in 7 days"
     assert_select "button[data-action='click->temporary-note#copy']"
@@ -289,6 +289,19 @@ class TemporaryNotesTest < ActionDispatch::IntegrationTest
     assert_in_delta 1.week.from_now, @note.reload.expires_at, 1.second
     assert_match %(targets=".note-#{@note.id}-remaining"), response.body
     assert_match %(targets=".note-#{@note.id}-vanishes"), response.body
+  end
+
+  test "an auto-title change also renames the note in the sidebar's temporary-notes section" do
+    @note.update!(title_customized: false)
+    home
+    assert_select "#temporary-notes-list .note-#{@note.id}-title", text: "Live body"
+
+    patch note_url(@note), params: { note: { content: "<b>Dear teacher</b>\nbody" } }, as: :turbo_stream
+
+    assert_response :success
+    stream = Nokogiri::HTML5.fragment(response.body).at_css(%(turbo-stream[action="update"][targets=".note-#{@note.id}-title"] template))
+    assert stream, "expected a stream for the sidebar title labels"
+    assert_includes stream.inner_html, "&lt;b&gt;Dear teacher&lt;/b&gt;"
   end
 
   test "Save in the modal changes the time limit" do

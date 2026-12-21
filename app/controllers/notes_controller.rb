@@ -70,6 +70,8 @@ class NotesController < ApplicationController
           # Either the title was submitted explicitly, or auto_set_title changed it as a side effect.
           if note_params.key?(:title) || @note.title != old_title
             streams << turbo_stream.update("note_#{@note.id}_title", ERB::Util.html_escape(@note.title))
+            # The same title in the sidebar's pinned and temporary-notes sections.
+            streams << turbo_stream.update_all(".note-#{@note.id}-title", ERB::Util.html_escape(@note.title))
 
             # The client decides whether to show it, so a title being typed is never overwritten.
             if note_params.key?(:content) && @note.title != old_title
