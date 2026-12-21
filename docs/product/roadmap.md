@@ -164,7 +164,7 @@ Upgrade to SQLite **FTS5** only when a real corpus is actually slow, and when yo
 
 Do not fix the restore timing. Delete the guessing: **scroll the currently-active row into view** (`scrollIntoView({ block: "nearest" })`) on connect. The correct scroll position is always "where the thing you selected is," it needs no storage, and it cannot go stale. Keep `scroll_controller` only if some list genuinely has no active row.
 
-**#13 — the vanishing scratch pad → temporary notes.** *Settled 2026-12-21 in [temporary-note.md](temporary-note.md), which replaces the earlier `sessionStorage`-only design here.* It is now a fourth note type next to Markdown, Scrap, and TODO: an ordinary note, on the server and in a folder, that deletes itself at a set time (default: 1 week after the last edit). It is meant for drafts such as AI prompts or a message to check the next day. A sidebar section lists every live temporary note across notebooks, and content leaves only by explicit action: Copy, Send to Scrap (with a Scrap-note picker), or Save as Markdown note. The browser-only mode was dropped because a draft has to survive until tomorrow and to be there on another device. That also drops the offline exception and the reconnect prompt, so offline is read-only for every note type. Offline detection itself stays in v0.4.
+**#13 — the vanishing scratch pad → temporary notes.** *Settled 2026-12-21 in [temporary-note.md](temporary-note.md), which replaces the earlier design here.* It is now a fourth note type next to Markdown, Scrap, and TODO, with two modes that otherwise behave alike: **don't keep** (the body lives only in the tab's `sessionStorage` and never reaches the server) and **keep until a set time** (an ordinary server note, deleted at its time limit, sharing `expires_at` and the time picker with v0.5's archive). In both modes there can be as many as needed, each is filed in a folder, and a sidebar section lists them all. Content leaves only by explicit action: Copy, Send to Scrap (with a Scrap-note picker), or Save as Markdown note. The reconnect prompt planned for offline is dropped: a browser-only note keeps working offline and never offers to upload itself. Offline detection itself stays in v0.4.
 
 **#14 — the local version.** Three separate answers, because "local" is being asked to mean three things:
 
@@ -371,7 +371,7 @@ Also in the v0.2.2 cut: the `/up` health check (#159), Ruby 4.0.10, Node.js 24.2
 ### v0.4.0 — Comfort
 
 - Trash and undo: soft-delete for notebooks, folders, and notes, configurable retention defaulting to 30 days, introducing `notes.status` (§7). *L, design.*
-- Temporary notes: a fourth note type that deletes itself at a set time, plus a sidebar section listing them ([temporary-note.md](temporary-note.md)). Ships `expires_at` and the time picker that v0.5's archive reuses. *M, design.*
+- Temporary notes: a fourth note type, browser-only or kept on the server until a set time, filed in folders and listed in a sidebar section ([temporary-note.md](temporary-note.md)). Ships `expires_at` and the time picker that v0.5's archive reuses. *L, design.*
 - Offline detection: a banner, and saving disabled for server notes (§5 #13; the reconnect prompt is dropped). *S, delegable.*
 - Copy preview as PNG via lazy-loaded `modern-screenshot` (§5 #6). *M, delegable* with a plan — the verification list in §5 #6 is the brief.
 - **Save as Word (.docx), and "Copy for Word" becomes "Copy for email".** *M, delegable* with a plan. Decided 2026-09-28:

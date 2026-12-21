@@ -1,6 +1,6 @@
 ---
 title: Temporary notes
-description: The fourth note type — an ordinary note in a folder that deletes itself at a set time
+description: The fourth note type — a note that vanishes, either kept only in this browser tab or kept on the server until a set time
 status: living
 updated: 2026-12-21
 ---
@@ -11,56 +11,78 @@ This settles the "vanishing scratch pad" from [roadmap §5 #13](roadmap.md) and 
 
 ## 1. What it is
 
-A **fourth note type**, next to Markdown, Scrap, and TODO: an ordinary note, stored on the server and filed in a folder, that **deletes itself at a set time**.
+A **fourth note type**, next to Markdown, Scrap, and TODO: a note that **vanishes**. It is for drafts that aren't meant to stay: AI prompts written one after another, or a message to a teacher drafted today, checked tomorrow, then sent.
 
-It is for drafts that aren't meant to stay: AI prompts written one after another, or a message to a teacher drafted today, checked tomorrow, then sent. Once it has been sent, nothing needs to be cleaned up, because the note goes away by itself.
+Each temporary note has one of two modes, and both behave the same way wherever they can:
 
-- Created from the same new-note buttons in the files pane, in the open folder. There can be as many as needed.
-- Written with the same Markdown editor and preview as a Markdown note (list continuation, shortcuts, `lib/markdown_renderer.js`). No new editor or rendering library.
-- While it lives, it is an ordinary note: in its folder, autosaved with the same `lock_version` conflict handling, searchable, in the palette, pinnable, movable, exportable, readable on every device. Offline it follows the normal-note rule (readable, not editable).
+| Mode | Label | Where the body lives | When it vanishes |
+|---|---|---|---|
+| **Don't keep** | 残さない | This browser tab's `sessionStorage` only. Never sent to the server. | When the tab's session storage goes (§3). |
+| **Keep until…** | 時間で残す | The server, like any other note. | At its time limit, deleted for good (§4). |
 
-## 2. Why not browser-only
+The rule: **with no time limit, nothing reaches the server; with a time limit, the note is stored on the server and the time limit deletes it.**
 
-The earlier design kept the body in the tab's `sessionStorage` and never sent it to the server. It was dropped on 2026-12-21, because it can't serve the use it is for:
+## 2. What both modes share
 
-- A draft must still be there tomorrow, and maybe on another device. `sessionStorage` is gone when the tab or browser closes, and it is never on a second device.
-- Drafts come in batches. A browser-only note has no server row, so it can't sit in a folder or a list, and the design allowed only one per tab.
-- A second mode would have meant two sets of rules for one note type. One kind of temporary note is simpler to explain and to build.
+- **Created from the files pane,** with the same new-note button, in the open folder. **There can be as many as needed in either mode.** No one-per-tab limit.
+- **Filed in a folder.** Both appear in their folder's file list, with an icon that shows the mode (a tab icon for "don't keep", a clock with the remaining time for "keep until…"). Both can be renamed, moved, and deleted.
+- **Same editor.** Written with the same Markdown editor and preview as a Markdown note (list continuation, shortcuts, `lib/markdown_renderer.js`). No new editor or rendering library.
+- **Same sidebar section.** A "Temporary notes" section in the sidebar, built like the pinned section, lists every live temporary note of both modes across all notebooks, with its folder as a tooltip. It works as a drafts inbox. Notes with a time limit come first, soonest to expire first, then this tab's browser-only notes, newest first. The section is hidden when there are none.
+- **Same way out** (§5).
+- **The mode can be switched either way** (§6).
 
-So it no longer shrinks the attack surface: a temporary note is in the database and in backups while it lives, like any note. If content must never reach the server, don't write it in Toishi Note.
+## 3. Don't keep (browser-only)
 
-## 3. The time limit
+- **Nothing on the server.** No `notes` row, no title, no body, no request carrying any of it. So it is never in the database, a backup, an export, search, or the palette.
+- **How it still sits in a folder.** The browser stores each note as `{ id, folder_id, title, content, updated_at }` in `sessionStorage`. The page's JS adds these notes as rows to the matching folder's file list and to the sidebar section, and opens them in an editor shell that the server renders empty. The server never learns they exist. If the folder is deleted or the note can't be placed, it still shows in the sidebar section, and moving it to another folder places it again.
+- **Storage key per user.** Stored under a key that includes the user id, and cleared on sign-out. A second account signing in to the same tab must never see the first account's notes. Trusted-header login has no in-app sign-out, which is why the user id in the key matters, not only the sign-out clear.
+- **Only in this tab.** Another tab, another browser, or another device doesn't see it. Not a fit for "check it tomorrow": use a time limit for that.
+- **Honest copy in the UI.** "Gone when the tab closes" is not quite true, and the label must not promise it:
+  - it survives a reload and in-app navigation;
+  - duplicating the tab copies it;
+  - the browser's "reopen closed tab" and session restore after a restart can bring it back.
 
-- **Every temporary note has one.** There is no "keep forever": that is what "Save as Markdown note" (§5) is for.
-- **Default: 1 week from the last edit.** Long enough for "write today, check tomorrow, send", and short enough that forgotten drafts clear themselves.
-- **Picker:** 1 day / 1 week / 1 month / a custom date and time. A duration counts from the last edit: each content update moves `expires_at`, and reads don't. A custom date and time is fixed and doesn't move. It can be changed at any time.
-- **Visible.** The note shows when it will vanish, and its row in the files list has a clock icon with the remaining time.
-- **At expiry it is deleted, not archived or trashed.** An hourly Solid Queue job deletes expired temporary notes, images included. Until that job runs, an expired note must already be unreachable: not listed, not openable, not editable, not in the palette or search.
+  It is a *durability* promise, not a *security* one: browser memory and extensions can still read it. The UI says "Kept only in this tab. Not saved to the server." with that caveat, never "secure" or "private".
+- **Size.** If `sessionStorage` refuses a write (quota), show a warning toast and keep the text in the editor. Never drop it silently.
+- **Works offline,** since it needs no network. Only the actions that send something are disabled.
+
+## 4. Keep until… (server, timed)
+
+- **An ordinary note while it lives:** in its folder, autosaved with the same `lock_version` conflict handling, searchable, in the palette, pinnable, exportable, and readable on every device. Offline it follows the normal-note rule: readable, not editable.
+- **Picker:** 1 day / 1 week / 1 month / a custom date and time.
+  - A duration counts from the last edit: each content update moves `expires_at`, and reads don't.
+  - A custom date and time is fixed and doesn't move.
+  - It can be changed at any time.
+- **At expiry it is deleted, not archived or trashed.** An hourly Solid Queue job deletes expired temporary notes, images included. Until it runs, an expired note must already be unreachable: not listed, not openable, not editable, and not in the palette or search.
 - **Backups.** A backup taken while the note lives contains it, and deleting the note doesn't reach into old backups. The picker says so in one line.
-
-## 4. Seeing all of them: the sidebar section
-
-A **"Temporary notes" section in the sidebar**, built the same way as the pinned section. It lists every live temporary note across all notebooks, soonest to expire first, each with its remaining time and its notebook / folder as a tooltip. It is hidden when there are none.
-
-The notes still live in their folders; this section is only a view. It works as a drafts inbox without a folder-less note, which would need a `user_id` on `notes` and new ownership scoping for every query (today ownership goes `User → notebooks → notes`).
 
 ## 5. Getting something out of it
 
-Content leaves a temporary note only by an explicit user action:
+Content leaves a temporary note only by an explicit user action. Neither mode sends anything on its own.
 
-- **Copy:** copies the Markdown, for pasting into an AI chat or a message. Available offline too.
-- **Send to Scrap:** appends the content as one item to a Scrap note the user picks from a list of their Scrap notes (all notebooks, most recently viewed first, with the open Scrap note preselected if there is one).
-- **Save as Markdown note:** turns it into an ordinary Markdown note in the same folder, keeping its title and dropping the time limit. This is how a draft is kept for good.
+- **Copy:** copies the Markdown, for pasting into an AI chat or a message. Available offline. Deletes nothing.
+- **Send to Scrap:** appends the content as one item to a Scrap note the user picks from a list of their Scrap notes (all notebooks, most recently viewed first, with the open Scrap note preselected if there is one). On success the temporary note is removed, with a toast linking to the Scrap note. Disabled offline.
+- **Save as Markdown note:** turns it into an ordinary Markdown note in the same folder, keeping the title. For a browser-only note, this is the moment its content first reaches the server. Disabled offline.
 
-After Send to Scrap succeeds, the temporary note is deleted, with a toast linking to the Scrap note. On failure nothing is deleted. Copy deletes nothing: the draft stays until its time limit, so it can be checked again after sending.
+On failure nothing is removed.
 
-## 6. Relation to other roadmap items
+## 6. Switching modes
 
-- **v0.5 archive with expiry** reuses what this ships: the `expires_at` column and the time picker. What happens at expiry depends on the note type: a temporary note is deleted, and a Markdown or Scrap note moves to Archive.
-- **Trash (v0.4)** and its `notes.status` column don't apply: an expired temporary note is deleted outright. Deleting one by hand goes to Trash like any note.
-- **Offline (v0.4, #126).** The #126 decision named the vanishing pad as the one exception to "no offline writing". With the pad gone, there is no exception: offline is read-only for every note type. The reconnect prompt from the old #13 entry is dropped. Offline detection itself (a banner, saving disabled) stays in v0.4.
+- **Don't keep → keep until…:** choosing a time sends the note's title and content to the server, creates a server note in the same folder, and then removes the browser copy. Apart from §5, this is the only way a browser-only note's content reaches the server.
+- **Keep until… → don't keep:** after a confirm, the content moves into a new browser-only note in this tab, and the server note is deleted.
 
-## 7. Open for the implementation plan
+## 7. Default mode at creation
 
-- The note-type value (`temp` is assumed) and its icon.
-- Whether the expiry sweep should run more often than hourly. It is optional, since expired notes are already unreachable before the sweep runs.
+**Don't keep.** That matches the original intent, where nothing reaches the server unless asked. To keep a draft for the next day, set a time limit. *Open to change:* if a draft that was meant to be kept keeps getting lost because no time was set, switch the default to "1 week".
+
+## 8. Relation to other roadmap items
+
+- **v0.5 archive with expiry** reuses the `expires_at` column and the time picker that this ships. What happens at expiry depends on the note type: a temporary note is deleted, and a Markdown or Scrap note moves to Archive.
+- **Trash (v0.4)** and its `notes.status` column don't apply to expiry: an expired temporary note is deleted outright. A server temporary note deleted by hand goes to Trash like any note.
+- **Offline (v0.4, #126).** Browser-only temporary notes are still the one exception to "no offline writing", as #126 decided, because they are never synced. The reconnect prompt from the old #13 entry ("send it to the server?") is **dropped**: a browser-only note never offers to upload itself. Offline detection itself (a banner, saving disabled for server notes) stays in v0.4.
+
+## 9. Open for the implementation plan
+
+- The note-type value (`temp` is assumed) and the two icons.
+- How the browser-only rows are injected into the server-rendered file list without fighting Turbo's page renders: a Stimulus controller that re-adds them on connect is the likely shape.
+- The ordering rule for mixing browser-only rows with server rows in a folder's file list.
