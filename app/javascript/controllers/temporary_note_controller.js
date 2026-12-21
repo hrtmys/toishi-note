@@ -15,10 +15,21 @@ export default class extends Controller {
   connect() {
     this.expiredBound = this.expired.bind(this)
     this.element.addEventListener("note:expired", this.expiredBound)
+    this.syncOnlineBound = () => this.syncActions()
+    window.addEventListener("online", this.syncOnlineBound)
+    window.addEventListener("offline", this.syncOnlineBound)
+    this.syncActions()
   }
 
   disconnect() {
     this.element.removeEventListener("note:expired", this.expiredBound)
+    window.removeEventListener("online", this.syncOnlineBound)
+    window.removeEventListener("offline", this.syncOnlineBound)
+  }
+
+  // Send to Scrap and Save as Markdown need the server (§5); Copy never does.
+  syncActions() {
+    this.actionTargets.forEach((button) => { button.disabled = this.isExpired || !navigator.onLine })
   }
 
   // A fixed time's tooltip shows it in the browser's own zone.
@@ -58,9 +69,10 @@ export default class extends Controller {
   }
 
   expired() {
+    this.isExpired = true
     this.expiredBannerTarget.classList.remove("d-none")
     this.element.querySelectorAll("[data-controller~='autosave']").forEach((field) => { field.readOnly = true })
-    this.actionTargets.forEach((button) => { button.disabled = true })
+    this.syncActions()
   }
 
   get textarea() {
