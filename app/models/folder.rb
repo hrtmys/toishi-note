@@ -5,8 +5,10 @@ class Folder < ApplicationRecord
   belongs_to :notebook
   positioned_within :notebook
 
-  # Deleting a folder cascades to its notes, so none are orphaned.
-  has_many :notes, dependent: :destroy
+  # Deleting a folder cascades to its notes, so none are orphaned —
+  # expired temporary notes included, which #notes no longer returns.
+  has_many :all_notes, class_name: "Note", dependent: :destroy
+  has_many :notes, -> { live }
 
   validates :name, presence: true
 
@@ -29,7 +31,7 @@ class Folder < ApplicationRecord
       # position would collide on the unique (notebook_id, position) index.
       notebook.lock!
       update!(notebook: notebook, position: (notebook.folders.maximum(:position) || 0) + 1)
-      notes.update_all(notebook_id: notebook.id)
+      all_notes.update_all(notebook_id: notebook.id)
       Positioned.reposition!(source.folders, source.folders.ids)
     end
   end

@@ -1,0 +1,52 @@
+<%# A temporary note's ways out (docs/product/temporary-note.md §5) and its mode:
+    the time left for a server note, "this tab only" for a browser-only one (local).
+    Labels collapse to icons on narrow screens; the title keeps them discoverable. %>
+<% local = local_assigns.fetch(:local, false) %>
+<div class="d-flex flex-wrap align-items-center gap-2">
+  <% if local %>
+    <%# §3: a durability promise, never "secure" or "private"; the caveat rides in the tooltip. %>
+    <button type="button" class="btn btn-sm btn-outline-secondary text-nowrap"
+        data-bs-toggle="modal" data-bs-target="#temporaryNoteSettingsModal"
+        title="<%= t("temporary_notes.local.caveat") %>">
+      <i class="bi <%= NotesHelper::LOCAL_TEMP_NOTE_ICON %> me-1"></i><span class="d-none d-md-inline"><%= t("temporary_notes.local.kept_label") %></span><span class="d-md-none"><%= t("temporary_notes.local.kept_label_short") %></span>
+    </button>
+  <% else %>
+    <%# Only a fixed time gets an absolute tooltip: a sliding one would go stale after an edit. %>
+    <button type="button" class="btn btn-sm btn-outline-secondary text-nowrap"
+        data-bs-toggle="modal" data-bs-target="#temporaryNoteSettingsModal"
+        title="<%= t("temporary_notes.toolbar.change_limit") %>"
+        <% if note.expiry_duration.nil? %>data-temporary-note-target="fixedExpiry" data-expires-at="<%= note.expires_at.iso8601 %>"<% end %>>
+      <i class="bi bi-clock-history me-1"></i><span class="note-<%= note.id %>-vanishes"><%= temporary_note_remaining(note, length: :long) %></span>
+    </button>
+  <% end %>
+  <button type="button" class="btn btn-sm btn-outline-secondary text-nowrap" data-action="click->temporary-note#copy"
+      title="<%= t("temporary_notes.toolbar.copy") %>" aria-label="<%= t("temporary_notes.toolbar.copy") %>">
+    <i class="bi bi-clipboard"></i><span class="d-none d-md-inline ms-1"><%= t("temporary_notes.toolbar.copy") %></span>
+  </button>
+  <button type="button" class="btn btn-sm btn-outline-secondary text-nowrap"
+      <% if local %>data-local-temporary-note-target="sends"<% else %>data-temporary-note-target="action"<% end %>
+      data-bs-toggle="modal" data-bs-target="#sendToScrapModal"
+      title="<%= t("temporary_notes.toolbar.send_to_scrap") %>" aria-label="<%= t("temporary_notes.toolbar.send_to_scrap") %>">
+    <i class="bi bi-pin-angle"></i><span class="d-none d-md-inline ms-1"><%= t("temporary_notes.toolbar.send_to_scrap") %></span>
+  </button>
+  <% if local %>
+    <%# Creates the Markdown note from this tab's copy; the copy goes once the server has it. %>
+    <%= form_with url: notes_path, method: :post, class: "d-inline",
+        data: { turbo_frame: "_top", controller: "submit-once", action: "#{NotesHelper::SUBMIT_ONCE_ACTIONS} submit->local-temporary-note#handOff" } do %>
+      <%= hidden_field_tag :note_type, "md", id: nil %>
+      <%= render partial: "notes/local_note_fields" %>
+      <button type="submit" class="btn btn-sm btn-outline-secondary text-nowrap" data-local-temporary-note-target="sends"
+          title="<%= t("temporary_notes.toolbar.save_as_markdown") %>" aria-label="<%= t("temporary_notes.toolbar.save_as_markdown") %>">
+        <i class="bi bi-filetype-md"></i><span class="d-none d-md-inline ms-1"><%= t("temporary_notes.toolbar.save_as_markdown") %></span>
+      </button>
+    <% end %>
+  <% else %>
+    <%= form_with url: save_as_markdown_note_path(note), method: :post, class: "d-inline",
+        data: { turbo_frame: "_top", controller: "submit-once", action: "#{NotesHelper::SUBMIT_ONCE_ACTIONS} submit->temporary-note#settleThenSubmit" } do %>
+      <button type="submit" class="btn btn-sm btn-outline-secondary text-nowrap" data-temporary-note-target="action"
+          title="<%= t("temporary_notes.toolbar.save_as_markdown") %>" aria-label="<%= t("temporary_notes.toolbar.save_as_markdown") %>">
+        <i class="bi bi-filetype-md"></i><span class="d-none d-md-inline ms-1"><%= t("temporary_notes.toolbar.save_as_markdown") %></span>
+      </button>
+    <% end %>
+  <% end %>
+</div>

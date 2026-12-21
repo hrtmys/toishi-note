@@ -6,7 +6,9 @@ class Notebook < ApplicationRecord
   positioned_within :user
 
   has_many :folders, -> { order(:position) }, dependent: :destroy
-  has_many :notes, dependent: :destroy
+  # Expired temporary notes must still be deleted with the notebook.
+  has_many :all_notes, class_name: "Note", dependent: :destroy
+  has_many :notes, -> { live }
 
   validates :name, presence: true
 

@@ -18,6 +18,18 @@
   <% end %>
 
   <div class="flex-grow-1 overflow-y-auto custom-scrollbar-light">
+    <%# This tab's browser-only temporary notes whose folder is gone wait here
+        until dragged into a folder; filled client-side, hidden when empty. %>
+    <ul class="list-unstyled mb-2 d-none" data-local-temporary-notes-target="organizeOrphans">
+      <li class="mb-2">
+        <div class="d-flex align-items-center p-2 bg-white rounded shadow-sm border">
+          <i class="bi <%= NotesHelper::LOCAL_TEMP_NOTE_ICON %> me-2"></i>
+          <span class="fw-bold text-truncate flex-grow-1"><%= t("home.organize.local_orphans") %></span>
+        </div>
+        <ul class="list-unstyled ms-4 mt-1 mb-0" style="min-height: 0.5rem;" data-organize-target="localOrphanList"></ul>
+      </li>
+    </ul>
+
     <% if notebooks.any? %>
       <ul class="list-unstyled mb-0" id="organize-notebooks-tree" data-organize-target="notebookList">
         <% notebooks.each do |notebook| %>

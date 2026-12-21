@@ -6,9 +6,10 @@ import { Controller } from "@hotwired/stimulus"
 // folder/note create, rename, delete) get the same visible confirmation
 // as the JS-driven actions that already dispatch toast:show directly.
 export default class extends Controller {
-  static values = { message: String }
+  static values = { message: String, linkUrl: String, linkLabel: String }
 
   connect() {
-    window.dispatchEvent(new CustomEvent("toast:show", { detail: { message: this.messageValue } }))
+    const link = this.linkUrlValue ? { url: this.linkUrlValue, label: this.linkLabelValue } : null
+    window.dispatchEvent(new CustomEvent("toast:show", { detail: { message: this.messageValue, link } }))
   }
 }

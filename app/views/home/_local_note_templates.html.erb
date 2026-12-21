@@ -1,0 +1,70 @@
+<%# Rows for this tab's browser-only temporary notes, cloned and filled by
+    local_temporary_notes_controller.js. Each copies its server-rendered
+    counterpart's markup in home/_sidebar.html.erb and home/_organize_note.html.erb,
+    minus what only a server note has (pinning). %>
+<% delete_params = { "data-local-temporary-notes-confirm-param" => t("home.notes.delete_confirm") } %>
+
+<template data-local-temporary-notes-target="fileRowTemplate">
+  <li class="hover-container d-flex justify-content-between align-items-center border-bottom border-secondary hover-bg-secondary"
+      data-note-sort-target="item" data-pinned="false" data-note-type="temp" data-temporary-note-mode="local">
+    <a class="text-decoration-none p-2 flex-grow-1 text-truncate" style="color: #e0e0e0;"
+        data-local-note-link data-turbo-frame="_top" data-action="click->offcanvas#close">
+      <i class="bi <%= NotesHelper::LOCAL_TEMP_NOTE_ICON %> me-2 opacity-75"></i>
+      <span data-local-note-title></span>
+    </a>
+    <div class="d-flex flex-shrink-0 align-items-center">
+      <button type="button" class="hover-target-icon btn btn-sm py-0 px-1 border-0" style="color: #e0e0e0;" title="<%= t("home.notes.export") %>"
+          data-action="local-temporary-notes#export">
+        <i class="bi bi-download"></i>
+      </button>
+      <button type="button" class="hover-target-icon btn btn-outline-danger py-0 px-2 flex-shrink-0" title="<%= t("home.common.delete") %>"
+          data-action="local-temporary-notes#delete" <%= tag.attributes(delete_params) %>>
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <div class="dropdown row-actions-touch flex-shrink-0">
+      <button type="button" class="btn btn-sm py-0 px-1 border-0 sidebar-icon-btn" style="color: #e0e0e0;" data-bs-toggle="dropdown" aria-expanded="false" title="<%= t("home.common.more_actions") %>" aria-label="<%= t("home.common.more_actions") %>">
+        <i class="bi bi-three-dots-vertical"></i>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <li>
+          <button type="button" class="dropdown-item" data-action="local-temporary-notes#export">
+            <i class="bi bi-download me-2"></i><%= t("home.notes.export") %>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="dropdown-item text-danger" data-action="local-temporary-notes#delete" <%= tag.attributes(delete_params) %>>
+            <i class="bi bi-x-lg me-2"></i><%= t("home.common.delete") %>
+          </button>
+        </li>
+      </ul>
+    </div>
+  </li>
+</template>
+
+<template data-local-temporary-notes-target="sidebarRowTemplate">
+  <li class="d-flex justify-content-between align-items-center rounded p-1 mb-1" data-temporary-note-mode="local">
+    <a class="text-decoration-none text-truncate flex-grow-1 px-1" style="color: #e0e0e0;"
+        data-local-note-link data-turbo-frame="_top" data-action="click->offcanvas#close">
+      <i class="bi <%= NotesHelper::LOCAL_TEMP_NOTE_ICON %> me-2 opacity-75"></i><span data-local-note-title></span>
+    </a>
+  </li>
+</template>
+
+<template data-local-temporary-notes-target="organizeRowTemplate">
+  <li class="mb-1">
+    <div class="d-flex align-items-center p-2 bg-white rounded shadow-sm border">
+      <i class="bi bi-grip-vertical me-2 text-muted organize-drag-handle" style="cursor: grab;"></i>
+      <i class="bi <%= NotesHelper::LOCAL_TEMP_NOTE_ICON %> me-2 opacity-75"></i>
+      <span class="text-truncate flex-grow-1" data-local-note-title></span>
+
+      <div class="d-flex flex-shrink-0 ms-2">
+        <button type="button" class="btn btn-sm py-0 px-1 border-0" title="<%= t("home.common.rename") %>"
+            data-action="local-temporary-notes#rename" data-local-temporary-notes-prompt-param="<%= t("home.notes.rename_prompt") %>"><i class="bi bi-pencil"></i></button>
+        <button type="button" class="btn btn-sm btn-outline-danger py-0 px-1" title="<%= t("home.common.delete") %>"
+            data-action="local-temporary-notes#delete" <%= tag.attributes(delete_params) %>><i class="bi bi-x-lg"></i></button>
+      </div>
+    </div>
+  </li>
+</template>

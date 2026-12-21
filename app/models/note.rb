@@ -11,13 +11,36 @@ class Note < ApplicationRecord
   # String-backed (not the default integer) so values already stored in
   # the column keep meaning without a data migration; just adds Note.md,
   # note.md?, etc. Old "txt" fallback was folded into "md" by migration.
-  enum :note_type, { md: "md", todo: "todo", scrap: "scrap" }, default: "md"
+  enum :note_type, { md: "md", todo: "todo", scrap: "scrap", temp: "temp" }, default: "md"
+
+  # A temporary note's time limit choices, keyed by what expiry_duration
+  # stores. A duration counts from the last content edit; "custom" is a
+  # fixed time that doesn't move (docs/product/temporary-note.md §4).
+  EXPIRY_DURATIONS = { "1d" => 1.day, "1w" => 1.week, "1m" => 1.month }.freeze
+  DEFAULT_EXPIRY = "1w"
+  CUSTOM_EXPIRY = "custom"
+  # A browser-only temporary note's client-side id (lib/local_temporary_notes.js):
+  # the server only ever sees it to hand one back after it took the content.
+  LOCAL_ID_FORMAT = /\A[0-9a-f]{32}\z/
 
   validates :title, presence: true
   # The enum's default only applies when note_type is genuinely unset —
   # an explicit `note_type: nil` sails past it and the enum's own
   # ArgumentError guard, so this catches it with a normal validation error.
   validates :note_type, presence: true
+  validates :expiry_duration, inclusion: { in: EXPIRY_DURATIONS.keys }, allow_nil: true
+  validates :expires_at, presence: true, if: :temp?
+  validate :expires_at_in_future, if: -> { temp? && will_save_change_to_expires_at? }
+
+  # Every note query goes through User/Notebook/Folder#notes, which apply
+  # this, so an expired temporary note vanishes from every read path at once.
+  scope :live, -> { where(arel_table[:note_type].not_eq("temp").or(arel_table[:expires_at].gt(Time.current))) }
+  # What the weekly sweep deletes; never shown, only waiting for deletion.
+  scope :expired, -> { temp.where(expires_at: ..Time.current) }
+  # The sidebar's "Temporary notes" section: soonest to vanish first.
+  scope :temporary_by_expiry, -> { temp.includes(:notebook, :folder).reorder(:expires_at) }
+  # Send to Scrap's picker: most recently viewed first, never-viewed last.
+  scope :scrap_targets, -> { scrap.includes(:notebook, :folder).reorder(Arel.sql("notes.last_viewed_at IS NULL, notes.last_viewed_at DESC, notes.id DESC")) }
 
   # The palette's and the home page's shared "resting state": the 10 most
   # recently viewed notes, most recent first. reorder (not order) is
@@ -27,6 +50,7 @@ class Note < ApplicationRecord
   scope :pinned, -> { where(is_pinned: true).includes(:notebook, :folder).reorder(:title) }
 
   before_validation :auto_set_title
+  before_validation :slide_expiry
 
   def self.default_title_for(note_type)
     I18n.t("notes.default_title.#{note_type}", default: I18n.t("notes.default_title.md"))
@@ -57,13 +81,53 @@ class Note < ApplicationRecord
   # (ScrapItemsController#promote, content: the scrap's own content) need
   # the exact same title/note_type/notebook wiring, just different
   # note_type/content inputs.
-  def self.create_in_folder!(folder:, notebook:, note_type:, content:)
-    folder.notes.create!(
+  def self.create_in_folder!(folder:, notebook:, note_type:, content:, title: nil, expiry: nil, expires_at: nil)
+    note = folder.notes.new(
       notebook: notebook,
-      title: default_title_for(note_type),
+      title: title.presence || default_title_for(note_type),
       note_type: note_type,
       content: content
     )
+    note.assign_expiry(expiry, expires_at) if note.temp?
+    note.save!
+    note
+  end
+
+  # The time-limit modal's choice: an EXPIRY_DURATIONS key, or CUSTOM_EXPIRY
+  # with an ISO 8601 +custom_at+. Anything else leaves expires_at blank,
+  # which fails validation instead of guessing.
+  def assign_expiry(choice, custom_at = nil)
+    if EXPIRY_DURATIONS.key?(choice)
+      self.expiry_duration = choice
+      self.expires_at = EXPIRY_DURATIONS.fetch(choice).from_now
+    else
+      self.expiry_duration = nil
+      self.expires_at = choice == CUSTOM_EXPIRY ? self.class.parse_expiry_time(custom_at) : nil
+    end
+  end
+
+  def self.parse_expiry_time(value)
+    Time.iso8601(value.to_s).in_time_zone
+  rescue ArgumentError
+    nil
+  end
+
+  def expiry_choice
+    expiry_duration || CUSTOM_EXPIRY
+  end
+
+  # Turns a temporary note into an ordinary Markdown note in place: same
+  # folder, same title, no time limit.
+  def save_as_markdown!
+    update!(note_type: "md", expires_at: nil, expiry_duration: nil)
+  end
+
+  # Send to Scrap: the content's image links keep working once this note is
+  # destroyed, because its images now belong to +other+ instead of being purged.
+  def hand_images_to!(other)
+    ActiveStorage::Attachment.where(record_type: self.class.name, record_id: id, name: "images").update_all(record_id: other.id)
+    association(:images_attachments).reset
+    association(:images_blobs).reset
   end
 
   def todo_items_total_count
@@ -211,12 +275,25 @@ class Note < ApplicationRecord
       self.title_customized = true
     end
 
-    if !title_customized? && content.present? && md?
+    if !title_customized? && content.present? && (md? || temp?)
       first_line = content.lines.reject(&:blank?).first
       self.title = first_line.strip.truncate(30) if first_line
     end
 
     # Fall back to the placeholder title if it's still blank after the above.
     self.title = self.class.default_title_for(note_type) if title.blank?
+  end
+
+  # A duration counts from the last content edit; reads and title-only
+  # saves never move it, and a fixed custom time never moves at all.
+  def slide_expiry
+    return unless temp? && EXPIRY_DURATIONS.key?(expiry_duration)
+    return unless new_record? || will_save_change_to_content?
+
+    self.expires_at = EXPIRY_DURATIONS.fetch(expiry_duration).from_now
+  end
+
+  def expires_at_in_future
+    errors.add(:expires_at, :invalid) if expires_at.present? && expires_at <= Time.current
   end
 end

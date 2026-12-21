@@ -1,15 +1,23 @@
-<% if @current_note %>
+<% if @current_note || @local_note_id %>
   <%# The editor's live queue state can't be restored from a cloned page. %>
   <% content_for :head do %><meta name="turbo-cache-control" content="no-cache"><% end %>
 <% end %>
-<div class="container-fluid vh-100 d-flex flex-column p-0">
+<%# Places this tab's browser-only temporary notes (docs/product/temporary-note.md §3)
+    among the server-rendered rows, and re-places them on every render. %>
+<div class="container-fluid vh-100 d-flex flex-column p-0"
+    data-controller="local-temporary-notes"
+    data-local-temporary-notes-folders-value="<%= @local_note_folders.to_json %>"
+    data-local-temporary-notes-current-folder-id-value="<%= @current_folder&.id %>"
+    data-local-temporary-notes-current-id-value="<%= @local_note_id %>"
+    data-local-temporary-notes-handed-off-value="<%= flash[:local_note_handed_off] %>"
+    data-action="temporary-note:create-local->local-temporary-notes#createLocal temporary-note:switch-to-local->local-temporary-notes#switchToLocal organize:local-note-moved->local-temporary-notes#moved">
   <div class="row g-0 flex-grow-1 overflow-hidden">
 
     <%= render partial: "home/sidebar", locals: {
       notebooks: @notebooks, current_notebook: @current_notebook,
       folders: @folders, current_folder: @current_folder,
       notes: @notes, current_note: @current_note,
-      pinned_notes: @pinned_notes
+      pinned_notes: @pinned_notes, temporary_notes: @temporary_notes
     } %>
 
     <!-- Right column: the note body. -->
@@ -38,9 +46,10 @@
               data-note-lock-version mirrors the note's save queue version, which both fields
               share — see lib/save_queue.js. %>
           <div class="p-4 d-flex flex-column h-100"
-              data-controller="note-conflict<%= ' editor' if @current_note.note_type == 'md' %>"
+              data-controller="note-conflict<%= ' editor' if @current_note.md? || @current_note.temp? %><%= ' temporary-note' if @current_note.temp? %>"
               data-note-lock-version="<%= @current_note.lock_version %>"
               data-note-url="<%= note_path(@current_note) %>"
+              <% if @current_note.temp? %>data-temporary-note-note-url-value="<%= note_path(@current_note) %>"<% end %>
               data-note-conflict-reload-confirm-value="<%= t("notes.conflict.reload_confirm") %>">
 
             <div data-note-conflict-target="banner" class="alert alert-warning d-none d-flex justify-content-between align-items-center mb-2 py-2 flex-shrink-0" role="alert">
@@ -50,6 +59,12 @@
                 <button type="button" class="btn btn-sm btn-primary" data-note-conflict-target="keepMineButton" data-action="click->note-conflict#keepMine"><%= t("notes.conflict.keep_mine") %></button>
               </div>
             </div>
+
+            <% if @current_note.temp? %>
+              <div data-temporary-note-target="expiredBanner" class="alert alert-secondary d-none mb-2 py-2 flex-shrink-0" role="alert">
+                <i class="bi bi-clock-history me-2"></i><%= t("temporary_notes.expired_banner") %>
+              </div>
+            <% end %>
 
             <div id="note_editor_header" class="hover-container d-flex justify-content-between align-items-center border-bottom mb-3 pb-2 flex-shrink-0">
               <%= render partial: "notes/title_input", locals: { note: @current_note } %>
@@ -93,11 +108,13 @@
               <% elsif @current_note.note_type == 'scrap' %>
                 <%= render partial: "notes/scrap_editor", locals: { note: @current_note } %>
               <% else %>
-                <%= render partial: "notes/md_editor", locals: { note: @current_note, user: Current.user } %>
+                <%= render partial: "notes/md_editor", locals: { note: @current_note, user: Current.user, scrap_targets: @scrap_targets } %>
               <% end %>
             </div>
 
           </div>
+        <% elsif @local_note_id %>
+          <%= render partial: "notes/local_note", locals: { local_note_id: @local_note_id, user: Current.user, scrap_targets: @scrap_targets } %>
         <% else %>
           <div class="h-100 d-flex align-items-center justify-content-center text-secondary flex-column p-4 text-center" style="opacity: 0.7;">
             <i class="bi bi-journal-text display-1 mb-3 text-muted"></i>
@@ -115,5 +132,9 @@
   </div>
 
   <%= render partial: "settings/modal", locals: { user: Current.user } %>
+  <% if @current_folder %>
+    <%= render partial: "notes/temporary_note_modal", locals: { modal_id: "temporaryNoteModal", folder: @current_folder, note: nil } %>
+  <% end %>
   <%= render partial: "home/palette", locals: { notes: @palette_notes } %>
+  <%= render partial: "home/local_note_templates" %>
 </div>

@@ -21,6 +21,11 @@ describe("rememberablePath", () => {
     assert.equal(rememberablePath(`${ORIGIN}/?notebook_id=1&view=preview`, ORIGIN), `${ORIGIN}/?notebook_id=1`)
   })
 
+  it("keeps a browser-only note's folder but not the note, which another tab doesn't have", () => {
+    const href = `${ORIGIN}/?notebook_id=1&folder_id=2&local_note=${"a".repeat(32)}`
+    assert.equal(rememberablePath(href, ORIGIN), `${ORIGIN}/?notebook_id=1&folder_id=2`)
+  })
+
   it("collapses to the bare root when only mode params were present", () => {
     const href = `${ORIGIN}/?organize=true&todos=true&view=preview`
     assert.equal(rememberablePath(href, ORIGIN), `${ORIGIN}/`)

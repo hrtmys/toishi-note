@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_21_024202) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_000000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -61,6 +61,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_21_024202) do
     t.boolean "ai_excluded", default: false, null: false
     t.text "content"
     t.datetime "created_at", null: false
+    t.datetime "expires_at"
+    t.string "expiry_duration"
     t.integer "folder_id", null: false
     t.boolean "is_pinned", default: false, null: false
     t.datetime "last_viewed_at"
@@ -70,6 +72,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_21_024202) do
     t.string "title"
     t.boolean "title_customized", default: false, null: false
     t.datetime "updated_at", null: false
+    t.index ["expires_at"], name: "index_notes_on_expires_at"
     t.index ["folder_id"], name: "index_notes_on_folder_id"
     t.index ["last_viewed_at"], name: "index_notes_on_last_viewed_at"
     t.index ["notebook_id"], name: "index_notes_on_notebook_id"

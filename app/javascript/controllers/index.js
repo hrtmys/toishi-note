@@ -101,3 +101,21 @@ application.register("ai-excluded-toggle", AiExcludedToggleController)
 
 import StreamSubmitController from "./stream_submit_controller"
 application.register("stream-submit", StreamSubmitController)
+
+import TemporaryNoteController from "./temporary_note_controller"
+application.register("temporary-note", TemporaryNoteController)
+
+import TemporaryNoteModalController from "./temporary_note_modal_controller"
+application.register("temporary-note-modal", TemporaryNoteModalController)
+
+import SubmitOnceController from "./submit_once_controller"
+application.register("submit-once", SubmitOnceController)
+
+import LocalTemporaryNotesController from "./local_temporary_notes_controller"
+application.register("local-temporary-notes", LocalTemporaryNotesController)
+
+import LocalTemporaryNoteController from "./local_temporary_note_controller"
+application.register("local-temporary-note", LocalTemporaryNoteController)
+
+import LocalNotesSignOutController from "./local_notes_sign_out_controller"
+application.register("local-notes-sign-out", LocalNotesSignOutController)

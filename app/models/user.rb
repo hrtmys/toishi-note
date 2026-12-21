@@ -10,6 +10,7 @@ class User < ApplicationRecord
   # notebooks with it; the admin confirmation UI spells that out first.
   has_many :notebooks, -> { order(:position) }, dependent: :destroy
   has_many :folders, through: :notebooks
+  # Through Notebook#notes, so expired temporary notes are never reachable here.
   has_many :notes, through: :notebooks
   has_many :todo_items, through: :notes
 
@@ -44,6 +45,11 @@ class User < ApplicationRecord
     scope = notes.where(id: open_todo_note_ids).joins(:notebook, :folder)
     scope = scope.where(ai_excluded: false) if ai_handoff_enabled?
     scope.includes(:notebook, :folder, :todo_items).order("notebooks.name", "folders.name", "notes.title")
+  end
+
+  # An autosave from a tab left open can tell "expired" (410) from "gone".
+  def expired_note?(note_id)
+    Note.expired.joins(:notebook).where(notebooks: { user_id: id }).exists?(id: note_id)
   end
 
   def open_todo_note_ids

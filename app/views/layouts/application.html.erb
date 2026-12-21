@@ -13,6 +13,8 @@
         the request/response strings Rails already renders server-side.
         See app/javascript/lib/translations.js. %>
     <meta name="translations" content="<%= t("js").to_json %>">
+    <%# Keys this tab's browser-only temporary notes per account (lib/local_temporary_notes.js). %>
+    <% if Current.user %><meta name="current-user-id" content="<%= Current.user.id %>"><% end %>
 
     <%= yield :head %>
 
@@ -65,7 +67,8 @@
         the toast controller's own connect() (which wires up its
         toast:show listener) needs to have already run. %>
     <% if flash[:toast].present? %>
-      <div data-controller="flash-toast" data-flash-toast-message-value="<%= flash[:toast] %>"></div>
+      <div data-controller="flash-toast" data-flash-toast-message-value="<%= flash[:toast] %>"
+          <% if flash[:toast_link].is_a?(Hash) %>data-flash-toast-link-url-value="<%= flash[:toast_link]["url"] %>" data-flash-toast-link-label-value="<%= flash[:toast_link]["label"] %>"<% end %>></div>
     <% end %>
   </body>
 </html>

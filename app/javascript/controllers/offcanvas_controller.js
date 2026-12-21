@@ -30,12 +30,21 @@ export default class extends Controller {
   // A modal shown over the open menu leaves focus trapped behind it, so
   // close the menu first. Focus then returns to whichever opener is visible.
   openSettings(event) {
-    const gear = event.currentTarget
-    const modalElement = document.getElementById("settingsModal")
+    this.showModalFrom(event.currentTarget, "settingsModal")
+  }
+
+  // Same, for any modal named by data-offcanvas-modal-param.
+  openModal(event) {
+    this.showModalFrom(event.currentTarget, event.params.modal)
+  }
+
+  showModalFrom(opener, modalId) {
+    const modalElement = document.getElementById(modalId)
+    if (!modalElement) return
     const modal = bootstrap.Modal.getOrCreateInstance(modalElement)
     modalElement.addEventListener("hidden.bs.modal", () => {
-      const opener = gear.checkVisibility({ visibilityProperty: true }) ? gear : document.getElementById("sidebarToggleBtn")
-      opener?.focus()
+      const target = opener.checkVisibility({ visibilityProperty: true }) ? opener : document.getElementById("sidebarToggleBtn")
+      target?.focus()
     }, { once: true })
 
     if (!this.element.classList.contains("show")) {

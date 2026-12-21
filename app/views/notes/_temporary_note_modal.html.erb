@@ -1,0 +1,79 @@
+<%# One modal for both creating a temporary note (folder given) and changing an
+    existing one's mode or time limit (note given, or local for a browser-only
+    note, which a time limit turns into a new server note) — docs/product/temporary-note.md §6, §7. %>
+<% local = local_assigns.fetch(:local, false) %>
+<% creating = note.nil? && !local %>
+<% choice = note ? note.expiry_choice : Note::DEFAULT_EXPIRY %>
+<div class="modal fade" id="<%= modal_id %>" tabindex="-1" aria-labelledby="<%= modal_id %>Label" aria-hidden="true"
+    data-controller="temporary-note-modal"
+    data-temporary-note-modal-folder-id-value="<%= creating ? folder.id : note&.folder_id %>"
+    data-temporary-note-modal-note-url-value="<%= note_path(note) if note %>"
+    data-temporary-note-modal-local-value="<%= local %>"
+    data-temporary-note-modal-has-images-value="<%= note.present? && note.images.attached? %>"
+    data-temporary-note-modal-expires-at-value="<%= note.expires_at.iso8601 if note && choice == Note::CUSTOM_EXPIRY %>"
+    data-action="shown.bs.modal->temporary-note-modal#shown hidden.bs.modal->temporary-note-modal#hidden">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <%= form_with url: note ? expiry_note_path(note) : notes_path, method: note ? :patch : :post,
+          data: { temporary_note_modal_target: "form", turbo_frame: "_top", controller: "submit-once",
+                  action: "#{NotesHelper::SUBMIT_ONCE_ACTIONS} submit->temporary-note-modal#submit #{"submit->local-temporary-note#handOff " if local}keydown.enter->temporary-note-modal#enter" } do %>
+        <% if creating %>
+          <%= hidden_field_tag :folder_id, folder.id, id: nil %>
+        <% elsif local %>
+          <%= render partial: "notes/local_note_fields" %>
+        <% end %>
+        <% if note.nil? %>
+          <%= hidden_field_tag :note_type, "temp", id: nil %>
+        <% end %>
+        <%# Filled in by the controller: the custom datetime-local value converted to ISO 8601 with the browser's offset. %>
+        <%= hidden_field_tag :expires_at, nil, id: nil, data: { temporary_note_modal_target: "expiresAt" } %>
+
+        <div class="modal-header">
+          <h5 class="modal-title" id="<%= modal_id %>Label"><%= creating ? t("temporary_notes.modal.new_title") : t("temporary_notes.modal.edit_title") %></h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<%= t("home.common.close") %>"></button>
+        </div>
+
+        <div class="modal-body">
+          <fieldset class="mb-3">
+            <legend class="form-label fs-6 fw-bold"><%= t("temporary_notes.modal.mode") %></legend>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="mode" id="<%= modal_id %>ModeServer" value="server" <%= "checked" unless local %>
+                  <% if local %>data-local-temporary-note-target="sends"<% end %>
+                  data-temporary-note-modal-target="mode" data-action="change->temporary-note-modal#modeChanged">
+              <label class="form-check-label" for="<%= modal_id %>ModeServer"><%= t("temporary_notes.modes.server") %></label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="mode" id="<%= modal_id %>ModeLocal" value="local" <%= "checked" if local %>
+                  aria-describedby="<%= modal_id %>LocalHint"
+                  data-temporary-note-modal-target="mode" data-action="change->temporary-note-modal#modeChanged">
+              <label class="form-check-label" for="<%= modal_id %>ModeLocal"><%= t("temporary_notes.modes.local") %></label>
+              <div id="<%= modal_id %>LocalHint" class="form-text mt-0"><%= t("temporary_notes.modal.local_hint") %></div>
+            </div>
+          </fieldset>
+
+          <fieldset data-temporary-note-modal-target="limit">
+            <legend class="form-label fs-6 fw-bold"><%= t("temporary_notes.modal.time_limit") %></legend>
+            <% (Note::EXPIRY_DURATIONS.keys + [ Note::CUSTOM_EXPIRY ]).each do |key| %>
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="expiry" id="<%= modal_id %>Expiry<%= key %>" value="<%= key %>"
+                    <%= "checked" if key == choice %>
+                    data-temporary-note-modal-target="expiry" data-action="change->temporary-note-modal#expiryChanged">
+                <label class="form-check-label" for="<%= modal_id %>Expiry<%= key %>"><%= t("temporary_notes.expiry.#{key}") %></label>
+              </div>
+            <% end %>
+            <input type="datetime-local" class="form-control form-control-sm mt-1 <%= "d-none" unless choice == Note::CUSTOM_EXPIRY %>" <%= "disabled" unless choice == Note::CUSTOM_EXPIRY %>
+                aria-label="<%= t("temporary_notes.expiry.custom") %>"
+                data-temporary-note-modal-target="customInput" data-action="input->temporary-note-modal#customChanged">
+            <div class="invalid-feedback"><%= t("temporary_notes.modal.custom_invalid") %></div>
+            <p class="text-muted small mt-2 mb-0"><%= t("temporary_notes.modal.backup_note") %></p>
+          </fieldset>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal"><%= t("temporary_notes.modal.cancel") %></button>
+          <button type="submit" class="btn btn-primary" data-temporary-note-modal-target="submit"><%= creating ? t("temporary_notes.modal.create") : t("temporary_notes.modal.save") %></button>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

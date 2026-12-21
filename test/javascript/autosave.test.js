@@ -13,6 +13,10 @@ describe("saveOutcome", () => {
     assert.equal(saveOutcome(409), "conflict")
   })
 
+  it("treats 410 as an expired temporary note, not a plain failure", () => {
+    assert.equal(saveOutcome(410), "expired")
+  })
+
   it("treats any other non-2xx as failed so it is never silent", () => {
     for (const status of [ 0, 199, 300, 302, 400, 401, 422, 500, 502 ]) assert.equal(saveOutcome(status), "failed", String(status))
   })
