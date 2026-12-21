@@ -333,6 +333,20 @@ class TemporaryNotesTest < ActionDispatch::IntegrationTest
     assert_select "[data-controller=flash-toast][data-flash-toast-link-url-value=?]", root_path(notebook_id: @notebook.id, folder_id: @folder.id, note_id: scrap.id)
   end
 
+  test "Send to Scrap keeps the note's images, which the sent content still links to" do
+    @note.images.attach(io: StringIO.new("fake image"), filename: "shot.png", content_type: "image/png")
+    blob = @note.images.first.blob
+    scrap = @folder.notes.create!(notebook: @notebook, title: "Inbox", note_type: "scrap")
+
+    perform_enqueued_jobs do
+      post send_to_scrap_note_url(@note), params: { scrap_note_id: scrap.id }
+    end
+
+    assert_not Note.exists?(@note.id)
+    assert ActiveStorage::Blob.exists?(blob.id)
+    assert_equal [ blob.id ], scrap.reload.images.map(&:blob_id)
+  end
+
   test "Send to Scrap removes nothing when the target isn't one of the user's Scrap notes" do
     foreign = notes(:two).folder.notes.create!(notebook: notebooks(:two), title: "Foreign", note_type: "scrap")
     md = notes(:one)

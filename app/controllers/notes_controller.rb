@@ -141,6 +141,7 @@ class NotesController < ApplicationController
 
     Note.transaction do
       scrap_note.scrap_items.create!(content: @note.content)
+      @note.hand_images_to!(scrap_note)
       @note.destroy!
     end
     sent_to_scrap_toast(scrap_note)

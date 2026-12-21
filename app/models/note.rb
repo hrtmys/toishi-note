@@ -122,6 +122,14 @@ class Note < ApplicationRecord
     update!(note_type: "md", expires_at: nil, expiry_duration: nil)
   end
 
+  # Send to Scrap: the content's image links keep working once this note is
+  # destroyed, because its images now belong to +other+ instead of being purged.
+  def hand_images_to!(other)
+    ActiveStorage::Attachment.where(record_type: self.class.name, record_id: id, name: "images").update_all(record_id: other.id)
+    association(:images_attachments).reset
+    association(:images_blobs).reset
+  end
+
   def todo_items_total_count
     todo_items_counts_by_checked.values.sum
   end
