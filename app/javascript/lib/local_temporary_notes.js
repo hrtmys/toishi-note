@@ -118,19 +118,17 @@ export function clearAllLocalNotes(storage) {
   keys.forEach((key) => storage.removeItem(key))
 }
 
-// The sidebar section lists this tab's notes after the timed ones, newest first.
-export function sidebarOrder(notes) {
+export function newestFirst(notes) {
   return [ ...notes ].sort((a, b) => (b.updated_at - a.updated_at) || (b.created_at - a.created_at))
 }
 
-// Where each note shows: the open folder's file list, the sidebar section
-// (always), and Organize's "not in a folder" group when its folder is gone.
+// Where each note shows: the open folder's file list, and Organize's
+// "not in a folder" group when its folder is gone.
 export function placement(notes, folders, currentFolderId) {
   const current = currentFolderId ? String(currentFolderId) : null
   return {
     fileList: notes.filter((note) => current && note.folder_id === current && folders[note.folder_id]),
-    sidebar: sidebarOrder(notes),
-    orphans: sidebarOrder(notes.filter((note) => !folders[note.folder_id]))
+    orphans: newestFirst(notes.filter((note) => !folders[note.folder_id]))
   }
 }
 
@@ -149,7 +147,7 @@ export function localNoteUrl(note, folders) {
 // A row's render-relevant state: rows are rebuilt only when this changes,
 // not on every keystroke of content.
 export function rowsSignature(notes) {
-  return JSON.stringify(sidebarOrder(notes).map((note) => [ note.id, note.title, note.folder_id ]))
+  return JSON.stringify(newestFirst(notes).map((note) => [ note.id, note.title, note.folder_id ]))
 }
 
 // Export's file name, by the same rule as Exportable#export_basename.

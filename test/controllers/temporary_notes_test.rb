@@ -113,26 +113,12 @@ class TemporaryNotesTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the sidebar section lists live temporary notes across notebooks, soonest first, with the folder as tooltip" do
-    other_notebook = users(:one).notebooks.create!(name: "Elsewhere")
-    other_folder = other_notebook.folders.create!(name: "Letters")
-    sooner = create_temp("Due tomorrow", expiry: "1d", folder: other_folder)
-
+  test "the sidebar has no section of its own for temporary notes, only the folder's file list shows them" do
     home
 
-    assert_select "#temporary-notes-pane:not(.d-none)"
-    titles = css_select("#temporary-notes-list li a").map { |a| a.text.strip }
-    assert_equal [ "Due tomorrow", "Live draft" ], titles
-    assert_select "#temporary-notes-list a[title=?]", "Elsewhere / Letters"
-    assert_select "#temporary-notes-list .note-#{sooner.id}-remaining", text: "1d"
-  end
-
-  test "the sidebar section is hidden when there are no live temporary notes" do
-    @note.destroy!
-    home
-
-    assert_select "#temporary-notes-pane.d-none"
-    assert_select "#temporary-notes-list li", 0
+    assert_select "[data-sidebar-pane=temporary]", 0
+    assert_select "#sidebarMenu a", text: /Live draft/, count: 1
+    assert_select "#notes-list a", text: /Live draft/, count: 1
   end
 
   test "Send to Scrap's picker lists the user's Scrap notes, most recent first, first preselected" do
@@ -155,11 +141,6 @@ class TemporaryNotesTest < ActionDispatch::IntegrationTest
   test "expired: not in the folder's file list" do
     home
     assert_select "#notes-list", text: /Expired draft/, count: 0
-  end
-
-  test "expired: not in the sidebar's temporary notes section" do
-    home
-    assert_select "#temporary-notes-list", text: /Expired draft/, count: 0
   end
 
   test "expired: not in the pinned list" do
@@ -291,10 +272,10 @@ class TemporaryNotesTest < ActionDispatch::IntegrationTest
     assert_match %(targets=".note-#{@note.id}-vanishes"), response.body
   end
 
-  test "an auto-title change also renames the note in the sidebar's temporary-notes section" do
-    @note.update!(title_customized: false)
+  test "an auto-title change also renames the note in the sidebar's pinned section" do
+    @note.update!(title_customized: false, is_pinned: true)
     home
-    assert_select "#temporary-notes-list .note-#{@note.id}-title", text: "Live body"
+    assert_select "#pinned-list .note-#{@note.id}-title", text: "Live body"
 
     patch note_url(@note), params: { note: { content: "<b>Dear teacher</b>\nbody" } }, as: :turbo_stream
 

@@ -2,7 +2,7 @@
 title: Temporary notes
 description: The fourth note type — a note that vanishes, either kept only in this browser tab or kept on the server until a set time
 status: living
-updated: 2026-12-21
+updated: 2026-12-23
 ---
 
 # Temporary notes (一時ノート)
@@ -27,14 +27,14 @@ The rule: **with no time limit, nothing reaches the server; with a time limit, t
 - **Created from the files pane,** with a new-note button that opens a modal for the mode and time limit (§7), in the open folder. **There can be as many as needed in either mode.** No one-per-tab limit.
 - **Filed in a folder.** Both appear in their folder's file list, with an icon that shows the mode (a tab icon for "don't keep", a clock with the remaining time for "keep until…"). Both can be renamed, moved, and deleted.
 - **Same editor.** Written with the same Markdown editor and preview as a Markdown note (list continuation, shortcuts, `lib/markdown_renderer.js`). No new editor or rendering library.
-- **Same sidebar section.** A "Temporary notes" section in the sidebar, built like the pinned section, lists every live temporary note of both modes across all notebooks, with its folder as a tooltip. It works as a drafts inbox. Notes with a time limit come first, soonest to expire first, then this tab's browser-only notes, newest first. The section is hidden when there are none.
+- **No sidebar section of their own** (decided 2026-12-23). They sit in their folder's file list like any other note. A separate "Temporary notes" section at the top of the sidebar shipped on 2026-12-21 and was removed: it took space above the notebooks and repeated what the file list already shows.
 - **Same way out** (§5).
 - **The mode can be switched either way** (§6).
 
 ## 3. Don't keep (browser-only)
 
 - **Nothing on the server.** No `notes` row, no title, no body, no request carrying any of it. So it is never in the database, a backup, an export, search, or the palette.
-- **How it still sits in a folder.** The browser stores each note as `{ id, folder_id, title, content, updated_at }` in `sessionStorage`. The page's JS adds these notes as rows to the matching folder's file list and to the sidebar section, and opens them in an editor shell that the server renders empty (`?local_note=<id>`). The id is a random value generated in the browser. The server sees that id in the URL, and never the title or the content. If the folder is deleted or the note can't be placed, it still shows in the sidebar section, and moving it to another folder places it again.
+- **How it still sits in a folder.** The browser stores each note as `{ id, folder_id, title, content, updated_at }` in `sessionStorage`. The page's JS adds these notes as rows to the matching folder's file list and to Organize, and opens them in an editor shell that the server renders empty (`?local_note=<id>`). The id is a random value generated in the browser. The server sees that id in the URL, and never the title or the content. If the folder is deleted or the note can't be placed, it shows in Organize's "not in a folder" group, which opens it, and moving it to another folder places it again.
 - **Storage key per user.** Stored under a key that includes the user id, and cleared on sign-out. A second account signing in to the same tab must never see the first account's notes. Trusted-header login has no in-app sign-out, which is why the user id in the key matters, not only the sign-out clear.
 - **Only in this tab.** Another tab, another browser, or another device doesn't see it. Not a fit for "check it tomorrow": use a time limit for that.
 - **Honest copy in the UI.** "Gone when the tab closes" is not quite true, and the label must not promise it:
@@ -55,7 +55,7 @@ The rule: **with no time limit, nothing reaches the server; with a time limit, t
   - A custom date and time is fixed and doesn't move.
   - It can be changed at any time.
 - **At expiry it disappears, and it is deleted later.** It is neither archived nor trashed.
-  - **Hidden at once.** `expires_at` itself is the flag. Every read path filters out temporary notes whose `expires_at` is in the past: the file list, the sidebar section, the palette, search, opening, editing, and export. So a note disappears the moment its time passes, without waiting for any job. The check is one comparison against an indexed column, which costs nothing measurable. What matters is that **no** path skips it, so it belongs in the scope every note query already goes through, and gets one test per path.
+  - **Hidden at once.** `expires_at` itself is the flag. Every read path filters out temporary notes whose `expires_at` is in the past: the file list, the pinned section, the palette, search, opening, editing, and export. So a note disappears the moment its time passes, without waiting for any job. The check is one comparison against an indexed column, which costs nothing measurable. What matters is that **no** path skips it, so it belongs in the scope every note query already goes through, and gets one test per path.
   - **Deleted weekly.** A weekly Solid Queue job (`recurring.yml`) physically deletes expired temporary notes, images included. Deleting them more often would buy nothing the filter doesn't already give, so the delete can be infrequent and lightweight.
   - **Updates to an expired note are refused as well,** so an autosave from a tab left open can't bring one back. The client shows that the note has expired.
 - **Backups.** The body stays in the database until the weekly delete, up to 7 days after expiry, so a backup taken before then contains it. Deleting the note doesn't reach into old backups. The picker says so in one line.

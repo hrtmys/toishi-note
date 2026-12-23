@@ -2,7 +2,7 @@ import { describe, it } from "node:test"
 import assert from "node:assert/strict"
 import {
   LocalNoteStore, STORAGE_PREFIX, autoTitle, clearAllLocalNotes, exportFilename, isLocalNoteId, localNoteUrl,
-  newLocalNoteId, placement, rowsSignature, serverNoteDeleted, sidebarOrder, storageKey, switchConfirmKey
+  newLocalNoteId, newestFirst, placement, rowsSignature, serverNoteDeleted, storageKey, switchConfirmKey
 } from "../../app/javascript/lib/local_temporary_notes.js"
 
 // A Storage stand-in; quotaAt makes setItem refuse values longer than that.
@@ -164,20 +164,18 @@ describe("ordering and placement", () => {
   const newer = note(ID_B, { updated_at: 300, created_at: 200, folder_id: "8" })
   const orphan = note(ID_C, { updated_at: 200, created_at: 50, folder_id: "99" })
 
-  it("lists the sidebar newest first", () => {
-    assert.deepEqual(sidebarOrder([ older, orphan, newer ]).map((entry) => entry.id), [ ID_B, ID_C, ID_A ])
+  it("orders notes newest first", () => {
+    assert.deepEqual(newestFirst([ older, orphan, newer ]).map((entry) => entry.id), [ ID_B, ID_C, ID_A ])
   })
 
-  it("puts only the open folder's notes in the file list, and every note in the sidebar", () => {
+  it("puts only the open folder's notes in the file list", () => {
     const placed = placement([ older, newer, orphan ], folders, "7")
     assert.deepEqual(placed.fileList.map((entry) => entry.id), [ ID_A ])
-    assert.equal(placed.sidebar.length, 3)
   })
 
-  it("keeps a note whose folder is gone in the sidebar and Organize's orphan group", () => {
-    const placed = placement([ orphan ], folders, "99")
+  it("keeps a note whose folder is gone in Organize's orphan group, and only there", () => {
+    const placed = placement([ older, orphan ], folders, "99")
     assert.deepEqual(placed.fileList, [])
-    assert.deepEqual(placed.sidebar.map((entry) => entry.id), [ ID_C ])
     assert.deepEqual(placed.orphans.map((entry) => entry.id), [ ID_C ])
   })
 

@@ -40,31 +40,6 @@
     </div>
     <% end %>
 
-    <%# Always rendered (hidden when empty) so this tab's browser-only notes can be
-        added to #temporary-notes-list and the pane shown client-side. %>
-    <div id="temporary-notes-pane" class="sidebar-pane sidebar-pane--temporary <%= 'd-none' if temporary_notes.empty? %>" data-sidebar-pane="temporary">
-      <div class="d-flex justify-content-between align-items-center mb-2 flex-shrink-0">
-        <p class="text-secondary small mb-0 fw-bold"><%= t("home.temporary.heading") %></p>
-      </div>
-      <div data-scroll-id="temporary" data-controller="scroll" class="overflow-y-auto overflow-x-hidden custom-scrollbar-dark flex-grow-1" style="min-height: 0;">
-        <ul id="temporary-notes-list" class="list-unstyled mb-0 pe-2">
-          <% temporary_notes.each do |note| %>
-            <li class="d-flex justify-content-between align-items-center rounded p-1 mb-1 <%= 'bg-secondary text-white' if note == current_note %>"
-                data-temporary-note-mode="server" data-expires-at="<%= note.expires_at.iso8601 %>">
-              <%= link_to root_path(notebook_id: note.notebook_id, folder_id: note.folder_id, note_id: note.id),
-                  class: "text-decoration-none text-truncate flex-grow-1 px-1",
-                  style: "color: #e0e0e0;",
-                  title: "#{note.notebook.name} / #{note.folder.name}",
-                  data: { turbo_frame: "_top", action: "click->offcanvas#close" } do %>
-                <i class="bi <%= note_icon_class(note) %> me-2 opacity-75"></i><span class="note-<%= note.id %>-title"><%= note.title %></span>
-              <% end %>
-              <small class="note-<%= note.id %>-remaining flex-shrink-0 ms-1 opacity-75" style="color: #e0e0e0;"><%= temporary_note_remaining(note) %></small>
-            </li>
-          <% end %>
-        </ul>
-      </div>
-    </div>
-
     <div class="sidebar-pane" data-sidebar-pane="notebooks">
       <div class="d-flex justify-content-between align-items-center mb-2 flex-shrink-0">
         <p class="text-secondary small mb-0 fw-bold"><%= t("home.notebooks.heading") %></p>

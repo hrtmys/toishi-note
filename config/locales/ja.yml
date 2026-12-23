@@ -101,8 +101,6 @@ ja:
         deleted: "ノートブックを削除しました。"
     pinned:
       heading: "ピン留め"
-    temporary:
-      heading: "一時ノート"
     folders:
       heading: "FOLDERS"
       new: "新規フォルダ"
@@ -383,7 +381,6 @@ ja:
       expires_at: "%{time} に消えます — クリックで変更"
       local:
         default_title: "無題の一時ノート"
-        no_folder: "フォルダなし"
         created: "ノートを作成しました。"
         renamed: "ノート名を変更しました。"
         deleted: "ノートを削除しました。"

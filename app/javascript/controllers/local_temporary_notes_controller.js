@@ -51,10 +51,10 @@ export function defaultLocalTitle() {
 }
 
 // Places this tab's browser-only temporary notes (docs/product/temporary-note.md
-// §3) into the server-rendered file list, sidebar section and Organize view, and
+// §3) into the server-rendered file list and Organize view, and
 // handles what the modal hands over: creating one, or moving a server note into one.
 export default class extends Controller {
-  static targets = [ "fileRowTemplate", "sidebarRowTemplate", "organizeRowTemplate", "emptyFiles", "organizeOrphans" ]
+  static targets = [ "fileRowTemplate", "organizeRowTemplate", "emptyFiles", "organizeOrphans" ]
   static values = { folders: Object, currentFolderId: String, currentId: String, handedOff: String }
 
   connect() {
@@ -80,9 +80,8 @@ export default class extends Controller {
     this.signature = signature
 
     this.element.querySelectorAll("[data-local-note-row]").forEach((row) => row.remove())
-    const { fileList, sidebar, orphans } = placement(notes, this.foldersValue, this.currentFolderIdValue)
+    const { fileList, orphans } = placement(notes, this.foldersValue, this.currentFolderIdValue)
     this.renderFileList(fileList)
-    this.renderSidebar(sidebar)
     this.renderOrganize(notes, orphans)
   }
 
@@ -112,19 +111,6 @@ export default class extends Controller {
     })
   }
 
-  // After the timed notes, newest first; the pane shows while either kind exists.
-  renderSidebar(notes) {
-    const list = document.getElementById("temporary-notes-list")
-    if (!list) return
-
-    notes.forEach((note) => {
-      const row = this.row(this.sidebarRowTemplateTarget, note)
-      row.querySelector("[data-local-note-link]").title = this.foldersValue[note.folder_id]?.label || t("temporary_notes.local.no_folder")
-      list.append(row)
-    })
-    document.getElementById("temporary-notes-pane")?.classList.toggle("d-none", list.children.length === 0)
-  }
-
   renderOrganize(notes, orphans) {
     this.element.querySelectorAll("[data-organize-target='noteList'][data-folder-id]").forEach((list) => {
       notes.filter((note) => note.folder_id === list.dataset.folderId)
@@ -133,8 +119,21 @@ export default class extends Controller {
 
     if (!this.hasOrganizeOrphansTarget) return
     const list = this.organizeOrphansTarget.querySelector("[data-organize-target='localOrphanList']")
-    orphans.forEach((note) => list.append(this.row(this.organizeRowTemplateTarget, note)))
+    orphans.forEach((note) => list.append(this.openable(this.row(this.organizeRowTemplateTarget, note), note)))
     this.organizeOrphansTarget.classList.toggle("d-none", orphans.length === 0)
+  }
+
+  // With its folder gone, this group is the only place left to open the note from.
+  openable(row, note) {
+    const title = row.querySelector("[data-local-note-title]")
+    const link = Object.assign(document.createElement("a"), {
+      href: localNoteUrl(note, this.foldersValue), className: "text-truncate flex-grow-1 text-reset"
+    })
+    link.dataset.turboFrame = "_top"
+    title.classList.remove("text-truncate", "flex-grow-1")
+    title.replaceWith(link)
+    link.append(title)
+    return row
   }
 
   row(template, note) {

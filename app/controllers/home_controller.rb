@@ -54,7 +54,6 @@ class HomeController < ApplicationController
     @palette_notes = Current.user.notes.recently_viewed
 
     @pinned_notes = Current.user.notes.pinned
-    @temporary_notes = Current.user.notes.temporary_by_expiry
     # Send to Scrap's picker, only needed while a temporary note is open.
     @scrap_targets = @current_note&.temp? || @local_note_id ? Current.user.notes.scrap_targets : []
     # Lets this tab place its browser-only notes in their folders and name them.

@@ -168,13 +168,6 @@ class TemporaryNoteTest < ActiveSupport::TestCase
     assert_equal @folder, note.folder
   end
 
-  test "the sidebar section lists soonest to expire first" do
-    later = create_temp(title: "Later", expiry: "1m")
-    sooner = create_temp(title: "Sooner", expiry: "1d")
-
-    assert_equal [ sooner, later ], @user.notes.temporary_by_expiry.to_a
-  end
-
   test "Send to Scrap's picker lists Scrap notes most recently viewed first, never-viewed last" do
     never = @folder.notes.create!(notebook: @notebook, title: "Never", note_type: "scrap")
     old = @folder.notes.create!(notebook: @notebook, title: "Old", note_type: "scrap", last_viewed_at: 2.days.ago)

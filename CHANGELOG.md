@@ -7,7 +7,7 @@ All notable changes to this project are documented here. Format loosely follows 
 **Self-hosting:** one migration (`notes.expires_at`, `notes.expiry_duration`). A weekly job deletes expired temporary notes; it runs from Solid Queue's `recurring.yml` in production.
 
 ### Added
-- Temporary notes, a fourth note type next to Markdown, TODO and Scrap, for drafts that shouldn't stay. A new one is kept on the server for a set time (1 day, 1 week by default, 1 month, or a date you choose) and disappears when the time passes. Choose "Don't keep" instead and it lives only in this browser tab and is never sent to the server. A sidebar section lists them all, and Copy, Send to Scrap or Save as Markdown note gets the content out.
+- Temporary notes, a fourth note type next to Markdown, TODO and Scrap, for drafts that shouldn't stay. A new one is kept on the server for a set time (1 day, 1 week by default, 1 month, or a date you choose) and disappears when the time passes. Choose "Don't keep" instead and it lives only in this browser tab and is never sent to the server. They're listed in their folder like any other note, and Copy, Send to Scrap or Save as Markdown note gets the content out.
 
 ### Changed
 - Note titles and bodies are filtered from the request log.
@@ -15,6 +15,8 @@ All notable changes to this project are documented here. Format loosely follows 
 ### Fixed
 - Right after signing in, messages shown by the page (toasts and the like) appeared in English for a Japanese account until a reload.
 - Opening a Markdown note no longer logs a "Missing target element" error in the browser console.
+- rubyzip updated to 3.9.0 for a zip-bomb advisory (GHSA-fmhr-2h97-2qjq). The advisory is about reading zips, and Toishi Note only writes them (notebook export), so it was not exposed.
+- es-toolkit (pulled in by Mermaid) updated to 1.54.0 for a high-severity advisory in its `compat` `template` function; Toishi Note's own code does not use es-toolkit.
 
 ## [0.2.2] — 2026-12-19
 

@@ -125,8 +125,6 @@ en:
         deleted: "Notebook deleted."
     pinned:
       heading: "Pinned"
-    temporary:
-      heading: "Temporary notes"
     folders:
       heading: "FOLDERS"
       new: "New folder"
@@ -418,7 +416,6 @@ en:
       expires_at: "Vanishes at %{time} — click to change"
       local:
         default_title: "Untitled temporary note"
-        no_folder: "Not in a folder"
         created: "Note created."
         renamed: "Note renamed."
         deleted: "Note deleted."
