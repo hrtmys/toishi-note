@@ -16,6 +16,7 @@ All notable changes to this project are documented here. Format loosely follows 
 - Right after signing in, messages shown by the page (toasts and the like) appeared in English for a Japanese account until a reload.
 - Opening a Markdown note no longer logs a "Missing target element" error in the browser console.
 - rubyzip updated to 3.9.0 for a zip-bomb advisory (GHSA-fmhr-2h97-2qjq). The advisory is about reading zips, and Toishi Note only writes them (notebook export), so it was not exposed.
+- es-toolkit (pulled in by Mermaid) updated to 1.54.0 for a high-severity advisory in its `compat` `template` function; Toishi Note's own code does not use es-toolkit.
 
 ## [0.2.2] — 2026-12-19
 
