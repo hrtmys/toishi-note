@@ -103,9 +103,9 @@ class LocalTemporaryNotesTest < ActionDispatch::IntegrationTest
     assert_equal @folder.id.to_s, container["data-local-temporary-notes-current-folder-id-value"]
 
     assert_select "template[data-local-temporary-notes-target=fileRowTemplate] li[data-note-sort-target=item] i.bi-window"
-    assert_select "template[data-local-temporary-notes-target=sidebarRowTemplate] li i.bi-window"
+    assert_select "template[data-local-temporary-notes-target=sidebarRowTemplate]", 0
     assert_select "template[data-local-temporary-notes-target=organizeRowTemplate] .organize-drag-handle"
-    assert_select "#temporary-notes-pane.d-none #temporary-notes-list"
+    assert_select "#temporary-notes-list", 0
   end
 
   test "an empty folder's empty state can be hidden once a local row is placed there" do
@@ -132,6 +132,14 @@ class LocalTemporaryNotesTest < ActionDispatch::IntegrationTest
     get root_url(organize: true)
 
     assert_select "ul.d-none[data-local-temporary-notes-target=organizeOrphans] ul[data-organize-target=localOrphanList]"
+  end
+
+  # Organize's group links each such note to a URL with no folder (localNoteUrl).
+  test "a local note whose folder is gone opens from a URL without a folder" do
+    get root_url(local_note: LOCAL_ID)
+
+    assert_response :success
+    assert_select "[data-controller~='local-temporary-note'][data-local-temporary-note-id-value=?]", LOCAL_ID
   end
 
   # --- Save as Markdown and a time limit: create with the handed-over content ---

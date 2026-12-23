@@ -37,8 +37,6 @@ class Note < ApplicationRecord
   scope :live, -> { where(arel_table[:note_type].not_eq("temp").or(arel_table[:expires_at].gt(Time.current))) }
   # What the weekly sweep deletes; never shown, only waiting for deletion.
   scope :expired, -> { temp.where(expires_at: ..Time.current) }
-  # The sidebar's "Temporary notes" section: soonest to vanish first.
-  scope :temporary_by_expiry, -> { temp.includes(:notebook, :folder).reorder(:expires_at) }
   # Send to Scrap's picker: most recently viewed first, never-viewed last.
   scope :scrap_targets, -> { scrap.includes(:notebook, :folder).reorder(Arel.sql("notes.last_viewed_at IS NULL, notes.last_viewed_at DESC, notes.id DESC")) }
 

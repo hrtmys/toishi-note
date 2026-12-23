@@ -43,15 +43,6 @@
   </li>
 </template>
 
-<template data-local-temporary-notes-target="sidebarRowTemplate">
-  <li class="d-flex justify-content-between align-items-center rounded p-1 mb-1" data-temporary-note-mode="local">
-    <a class="text-decoration-none text-truncate flex-grow-1 px-1" style="color: #e0e0e0;"
-        data-local-note-link data-turbo-frame="_top" data-action="click->offcanvas#close">
-      <i class="bi <%= NotesHelper::LOCAL_TEMP_NOTE_ICON %> me-2 opacity-75"></i><span data-local-note-title></span>
-    </a>
-  </li>
-</template>
-
 <template data-local-temporary-notes-target="organizeRowTemplate">
   <li class="mb-1">
     <div class="d-flex align-items-center p-2 bg-white rounded shadow-sm border">
